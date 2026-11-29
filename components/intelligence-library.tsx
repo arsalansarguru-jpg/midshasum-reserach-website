@@ -47,7 +47,7 @@ export function IntelligenceLibrary({ articles }: { articles: IntelligenceArticl
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search publications by title, topic or category..."
             aria-label="Search publications"
-            className="w-full border border-black/15 bg-[#FAF8F4] py-3 pl-11 pr-4 text-sm text-[#0B0E13] placeholder:text-[#4E5561]/70 outline-none transition-colors focus:border-[#8C6D14]"
+            className="glass-light w-full rounded-xl py-3 pl-11 pr-4 text-sm text-[#0B0E13] placeholder:text-[#4E5561]/70 outline-none transition-colors focus:border-[#8C6D14]"
           />
         </div>
 
@@ -62,10 +62,10 @@ export function IntelligenceLibrary({ articles }: { articles: IntelligenceArticl
                   role="tab"
                   aria-selected={active}
                   onClick={() => setActiveCategory(category)}
-                  className={`border px-3.5 py-2 font-mono text-[10px] uppercase tracking-[.16em] transition-colors ${
+                  className={`rounded-lg border px-3.5 py-2 font-mono text-[10px] uppercase tracking-[.16em] transition-all ${
                     active
-                      ? "border-[#0B0E13] bg-[#0B0E13] text-[#F2F0E9]"
-                      : "border-black/15 bg-[#FAF8F4] text-[#4E5561] hover:border-black/35 hover:text-[#0B0E13]"
+                      ? "border-[#0B0E13] bg-[#0B0E13] text-[#F2F0E9] shadow-sm"
+                      : "glass-light glass-interactive text-[#4E5561] hover:text-[#0B0E13]"
                   }`}
                 >
                   {category}
@@ -86,7 +86,7 @@ export function IntelligenceLibrary({ articles }: { articles: IntelligenceArticl
             <Link
               key={article.slug}
               href={`/intelligence/${article.slug}`}
-              className="group flex flex-col justify-between border border-black/12 bg-[#FAF8F4] p-7 transition-colors hover:border-[#8C6D14]"
+              className="glass-light glass-interactive group flex flex-col justify-between rounded-xl p-7"
             >
               <div>
                 <div className="flex items-center justify-between gap-4">
@@ -116,7 +116,7 @@ export function IntelligenceLibrary({ articles }: { articles: IntelligenceArticl
           ))}
         </div>
       ) : (
-        <div className="border border-black/12 bg-[#FAF8F4] p-8 md:p-12">
+        <div className="glass-light rounded-2xl p-8 md:p-12">
           <div className="flex items-start gap-5">
             <BookOpen className="mt-1 shrink-0 text-[#8C6D14]" size={24} aria-hidden="true" />
             <div>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/page-hero";
+import { GlassBadge, GlassCard } from "@/components/glass/glass";
 
 export const metadata: Metadata = {
   title: "About",
@@ -47,19 +48,19 @@ export default function AboutPage() {
             </div>
           </div>
 
-          <div className="mt-20 grid gap-10 border-t border-black/12 pt-14 md:grid-cols-2 md:gap-16">
-            <div className="border-l-2 border-[#C9A227] pl-6">
+          <div className="mt-16 grid gap-6 border-t border-black/12 pt-14 md:grid-cols-2 md:gap-8">
+            <GlassCard variant="light" className="border-l-2 border-l-[#C9A227] p-7 md:p-9">
               <p className="eyebrow-ivory">Vision</p>
               <h2 className="font-display mt-4 text-2xl font-light leading-snug tracking-[-0.02em] text-[#0B0E13] sm:text-3xl">
                 To contribute to a more thoughtful frontier of research and technology.
               </h2>
-            </div>
-            <div className="border-l-2 border-black/20 pl-6">
+            </GlassCard>
+            <GlassCard variant="light" className="border-l-2 border-l-[#0B0E13]/35 p-7 md:p-9">
               <p className="eyebrow-ivory">Mission</p>
               <h2 className="font-display mt-4 text-2xl font-light leading-snug tracking-[-0.02em] text-[#0B0E13] sm:text-3xl">
                 To investigate complex systems and develop considered, technology-led approaches through disciplined exploration.
               </h2>
-            </div>
+            </GlassCard>
           </div>
         </div>
       </section>
@@ -74,22 +75,22 @@ export default function AboutPage() {
             </h2>
           </div>
 
-          <div className="mt-14 grid gap-x-12 gap-y-0 border-t border-white/12 md:grid-cols-2">
+          <div className="mt-12 grid gap-5 md:grid-cols-2">
             {PRINCIPLES.map(([number, title, body]) => (
-              <div
+              <GlassCard
                 key={number}
-                className="border-b border-white/12 py-8"
+                variant="standard"
+                interactive
+                className="p-7"
               >
-                <div className="flex items-baseline gap-5">
-                  <span className="font-mono text-xs tracking-[0.2em] text-[#C9A227]">
-                    {number}
-                  </span>
+                <div className="flex items-start gap-4">
+                  <GlassBadge tone="gold">{number}</GlassBadge>
                   <div>
                     <h3 className="type-card text-[#F2F0E9]">{title}</h3>
                     <p className="type-body-sm mt-3 max-w-lg text-white/60">{body}</p>
                   </div>
                 </div>
-              </div>
+              </GlassCard>
             ))}
           </div>
         </div>

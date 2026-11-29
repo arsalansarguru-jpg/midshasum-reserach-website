@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/page-hero";
+import { GlassBadge, GlassCard, GlassPanel } from "@/components/glass/glass";
 import { Cpu, Workflow, Server, Code2 } from "lucide-react";
 
 export const metadata: Metadata = {
@@ -80,17 +81,16 @@ export default function TechnologyPage() {
             </p>
           </div>
 
-          <div className="mt-14 divide-y divide-black/12 border-y border-black/12">
+          <div className="mt-12 space-y-4">
             {architectureLayers.map((item) => (
-              <div
+              <GlassPanel
                 key={item.layer}
-                className="grid gap-6 py-8 md:grid-cols-[0.75fr_1.25fr_1fr] md:items-start md:gap-10 md:py-10"
+                variant="light"
+                className="grid gap-6 p-7 md:grid-cols-[0.75fr_1.25fr_1fr] md:items-start md:gap-10 md:p-8"
               >
                 <div>
-                  <span className="font-mono text-[10px] uppercase tracking-[.22em] text-[#8C6D14]">
-                    {item.layer}
-                  </span>
-                  <h3 className="type-card mt-2 text-[#0B0E13]">
+                  <GlassBadge tone="light">{item.layer}</GlassBadge>
+                  <h3 className="type-card mt-3 text-[#0B0E13]">
                     {item.title}
                   </h3>
                 </div>
@@ -103,7 +103,7 @@ export default function TechnologyPage() {
                     </li>
                   ))}
                 </ul>
-              </div>
+              </GlassPanel>
             ))}
           </div>
         </div>
@@ -123,21 +123,21 @@ export default function TechnologyPage() {
             {technologyDomains.map((item) => {
               const Icon = item.icon;
               return (
-                <div
+                <GlassCard
                   key={item.number}
-                  className="border border-white/12 bg-[#080A0D]/55 p-7"
+                  variant="standard"
+                  interactive
+                  className="p-7"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-[10px] tracking-[0.2em] text-[#C9A227]">
-                      {item.number}
-                    </span>
+                    <GlassBadge tone="gold">{item.number}</GlassBadge>
                     <Icon size={17} className="text-[#C9A227]" aria-hidden="true" />
                   </div>
                   <h3 className="font-display mt-5 text-xl font-normal text-[#F2F0E9]">
                     {item.title}
                   </h3>
                   <p className="mt-3 text-sm leading-7 text-white/65">{item.body}</p>
-                </div>
+                </GlassCard>
               );
             })}
           </div>

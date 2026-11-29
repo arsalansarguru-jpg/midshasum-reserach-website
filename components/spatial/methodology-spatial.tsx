@@ -167,7 +167,7 @@ export function MethodologySpatial() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.28 }}
-              className="border border-black/12 bg-[#FAF8F4] p-7 sm:p-9"
+              className="glass-light rounded-2xl p-7 sm:p-9"
             >
               <div className="flex items-center justify-between border-b border-black/10 pb-4">
                 <span className="font-mono text-[10px] uppercase tracking-[.24em] text-[#8C6D14]">
@@ -188,7 +188,7 @@ export function MethodologySpatial() {
               </p>
             </motion.div>
 
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
               {STAGES.map((stage, index) => {
                 const isActive = index === activeIndex;
                 return (
@@ -196,10 +196,10 @@ export function MethodologySpatial() {
                     key={stage.step}
                     type="button"
                     onClick={() => setActiveIndex(index)}
-                    className={`border px-3.5 py-3 text-left transition-colors ${
+                    className={`rounded-xl px-3.5 py-3 text-left transition-all ${
                       isActive
-                        ? "border-[#0B0E13] bg-[#0B0E13] text-[#F2F0E9]"
-                        : "border-black/12 bg-[#FAF8F4] text-[#0B0E13]/75 hover:border-black/30 hover:text-[#0B0E13]"
+                        ? "border border-[#0B0E13] bg-[#0B0E13] text-[#F2F0E9] shadow-md"
+                        : "glass-light glass-interactive text-[#0B0E13]/80 hover:text-[#0B0E13]"
                     }`}
                   >
                     <span className={`block font-mono text-[9px] tracking-[.2em] ${isActive ? "text-[#C9A227]" : "text-[#8C6D14]"}`}>

@@ -34,7 +34,7 @@ export default function ContactPage() {
               Please select the category that best reflects your enquiry. All submissions are reviewed through the institution&apos;s correspondence desk.
             </p>
 
-            <div className="mt-10 divide-y divide-black/12 border-y border-black/12">
+            <div className="glass-light mt-10 divide-y divide-black/10 rounded-2xl px-6">
               <ContactScope icon={Mail} title="Institutional enquiries" body="General enquiries and introductions." />
               <ContactScope icon={Handshake} title="Partnerships" body="Technology, research and strategic collaborations." />
               <ContactScope icon={Lightbulb} title="Licensing & projects" body="Discuss potential technology licensing and project opportunities." />

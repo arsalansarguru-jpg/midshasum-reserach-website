@@ -1,0 +1,141 @@
+{
+  "sidebarCollapsed": {
+    "width": 64,
+    "mainLeft": 0,
+    "backdropFilter": "blur(24px) saturate(1.5)"
+  },
+  "sidebarExpanded": {
+    "width": 238,
+    "mainLeft": 0,
+    "ariaExpanded": "true"
+  },
+  "sidebarAfterEscape": 238,
+  "mobileMenu": {
+    "mobileMenuOpen": "true",
+    "mobileMenuClosed": "false"
+  },
+  "routeMetrics": {
+    "/": {
+      "desktop1440": {
+        "overflow": false,
+        "brokenImages": 0,
+        "glassCount": 22
+      },
+      "w1280": false,
+      "w1024": false,
+      "w768": false,
+      "mobile390Overflow": false,
+      "mobile360Overflow": false
+    },
+    "/about": {
+      "desktop1440": {
+        "overflow": false,
+        "brokenImages": 0,
+        "glassCount": 10
+      },
+      "w1280": false,
+      "w1024": false,
+      "w768": false,
+      "mobile390Overflow": false,
+      "mobile360Overflow": false
+    },
+    "/research": {
+      "desktop1440": {
+        "overflow": false,
+        "brokenImages": 0,
+        "glassCount": 14
+      },
+      "w1280": false,
+      "w1024": false,
+      "w768": false,
+      "mobile390Overflow": false,
+      "mobile360Overflow": false
+    },
+    "/technology": {
+      "desktop1440": {
+        "overflow": false,
+        "brokenImages": 0,
+        "glassCount": 9
+      },
+      "w1280": false,
+      "w1024": false,
+      "w768": false,
+      "mobile390Overflow": false,
+      "mobile360Overflow": false
+    },
+    "/intelligence": {
+      "desktop1440": {
+        "overflow": false,
+        "brokenImages": 0,
+        "glassCount": 9
+      },
+      "w1280": false,
+      "w1024": false,
+      "w768": false,
+      "mobile390Overflow": false,
+      "mobile360Overflow": false
+    },
+    "/ira-dev": {
+      "desktop1440": {
+        "overflow": false,
+        "brokenImages": 0,
+        "glassCount": 19
+      },
+      "w1280": false,
+      "w1024": false,
+      "w768": false,
+      "mobile390Overflow": false,
+      "mobile360Overflow": false
+    },
+    "/contact": {
+      "desktop1440": {
+        "overflow": false,
+        "brokenImages": 0,
+        "glassCount": 4
+      },
+      "w1280": false,
+      "w1024": false,
+      "w768": false,
+      "mobile390Overflow": false,
+      "mobile360Overflow": false
+    },
+    "/privacy": {
+      "desktop1440": {
+        "overflow": false,
+        "brokenImages": 0,
+        "glassCount": 3
+      },
+      "w1280": false,
+      "w1024": false,
+      "w768": false,
+      "mobile390Overflow": false,
+      "mobile360Overflow": false
+    },
+    "/terms": {
+      "desktop1440": {
+        "overflow": false,
+        "brokenImages": 0,
+        "glassCount": 3
+      },
+      "w1280": false,
+      "w1024": false,
+      "w768": false,
+      "mobile390Overflow": false,
+      "mobile360Overflow": false
+    },
+    "/disclosures": {
+      "desktop1440": {
+        "overflow": false,
+        "brokenImages": 0,
+        "glassCount": 3
+      },
+      "w1280": false,
+      "w1024": false,
+      "w768": false,
+      "mobile390Overflow": false,
+      "mobile360Overflow": false
+    }
+  },
+  "consoleErrors": [],
+  "pageErrors": []
+}

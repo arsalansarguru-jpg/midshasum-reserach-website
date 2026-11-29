@@ -30,7 +30,7 @@ export function ContactForm({ deliveryConfigured }: { deliveryConfigured: boolea
   }
 
   return (
-    <form onSubmit={submit} className="border border-black/12 bg-[#FAF8F4] p-7 md:p-10">
+    <form onSubmit={submit} className="glass-light rounded-2xl p-7 md:p-10">
       <div className="grid gap-6 md:grid-cols-2">
         <label className="text-xs font-medium uppercase tracking-[0.14em] text-[#4E5561]">
           Name

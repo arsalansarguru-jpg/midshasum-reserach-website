@@ -2,7 +2,7 @@ export function LegalDraftNotice() {
   return (
     <div
       role="note"
-      className="border-l-2 border-[#C9A227] bg-[#E8E5DC] p-6 text-sm leading-7 text-[#0B0E13]"
+      className="glass-light rounded-xl border-l-2 border-l-[#C9A227] p-6 text-sm leading-7 text-[#0B0E13]"
     >
       <strong className="block font-mono text-[11px] uppercase tracking-[.2em] text-[#8C6D14]">
         Draft — Not For Publication

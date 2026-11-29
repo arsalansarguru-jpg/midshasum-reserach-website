@@ -221,7 +221,7 @@ export default function IraDevPage() {
           </div>
           <div className="mt-16 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {visionPriorities.map(([title, detail], index) => (
-              <div key={title} className="border border-white/12 bg-[#10141A]/75 p-6">
+              <div key={title} className="glass-surface rounded-xl p-6">
                 <p className="font-mono text-[10px] tracking-[.18em] text-[#C9A227]">{String(index + 1).padStart(2, "0")}</p>
                 <h3 className="font-display mt-3 text-lg font-normal text-[#F2F0E9]">{title}</h3>
                 <p className="mt-2 text-xs leading-6 text-white/60">{detail}</p>
@@ -248,7 +248,7 @@ export default function IraDevPage() {
           </Reveal>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             {areasOfInterest.map((area, index) => (
-              <Reveal key={area} className="flex min-h-20 items-center gap-4 border border-black/12 bg-[#FAF8F4] p-5">
+              <Reveal key={area} className="glass-light flex min-h-20 items-center gap-4 rounded-xl p-5">
                 <span aria-hidden="true" className="font-mono text-[10px] tracking-[.14em] text-[#8C6D14]">
                   {String(index + 1).padStart(2, "0")}
                 </span>
@@ -293,7 +293,7 @@ export default function IraDevPage() {
               <Link
                 key={href}
                 href={href}
-                className="group border border-white/12 bg-[#10141A]/75 p-5 transition-colors hover:border-[#C9A227]/50"
+                className="glass-surface glass-interactive group rounded-xl p-5"
               >
                 <span className="font-mono text-[10px] tracking-[.15em] text-[#C9A227]">{String(index + 1).padStart(2, "0")}</span>
                 <span className="mt-3 flex items-center justify-between font-display text-lg font-normal text-[#F2F0E9]">

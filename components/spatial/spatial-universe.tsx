@@ -7,6 +7,7 @@ import { SpatialExperienceCanvas } from "@/components/spatial/spatial-canvas";
 import { SpatialErrorBoundary, SpatialViewport } from "@/components/spatial/spatial-viewport";
 import { ResearchFrontiers } from "@/components/spatial/research-frontiers";
 import { MethodologySpatial } from "@/components/spatial/methodology-spatial";
+import { GlassMetric, GlassPanel } from "@/components/glass/glass";
 import { intelligenceArticles } from "@/lib/intelligence";
 
 const spatialChapters = [
@@ -105,7 +106,7 @@ export function SpatialUniverse() {
         aria-label="MidShaSum Research five-chapter spatial journey"
         data-testid="spatial-universe"
       >
-        <div className="spatial-universe__sticky sticky top-16 z-0 -mb-[calc(100svh-64px)] h-[calc(100svh-64px)] min-h-[570px] overflow-hidden lg:top-[72px] lg:-mb-[calc(100svh-72px)] lg:h-[calc(100svh-72px)]">
+        <div className="spatial-universe__sticky sticky top-16 z-0 -mb-[calc(100svh-64px)] h-[calc(100svh-64px)] min-h-[570px] overflow-hidden lg:top-0 lg:-mb-[100svh] lg:h-[100svh]">
           <div className="spatial-universe__fallback absolute inset-0" aria-hidden="true" />
           {sceneVisible && !reducedMotion && (
             <SpatialErrorBoundary>
@@ -237,19 +238,10 @@ export function SpatialUniverse() {
             <p className="type-body-sm text-[#4E5561]">
               Rather than publishing speculative claims or chasing short-lived cycles, the institution is structured around verifiable evidence, deterministic engineering, and long-horizon inquiry.
             </p>
-            <div className="grid gap-6 border-t border-black/10 pt-8 sm:grid-cols-3">
-              <div>
-                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#8C6D14]">01 / Focus</p>
-                <p className="font-display mt-2 text-base font-normal text-[#0B0E13]">Quantitative &amp; Systems</p>
-              </div>
-              <div>
-                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#8C6D14]">02 / Standard</p>
-                <p className="font-display mt-2 text-base font-normal text-[#0B0E13]">Method Before Conclusion</p>
-              </div>
-              <div>
-                <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#8C6D14]">03 / Governance</p>
-                <p className="font-display mt-2 text-base font-normal text-[#0B0E13]">Transparent Attribution</p>
-              </div>
+            <div className="grid gap-4 border-t border-black/10 pt-8 sm:grid-cols-3">
+              <GlassMetric tone="light" index="01 / Focus" label="Quantitative & Systems" />
+              <GlassMetric tone="light" index="02 / Standard" label="Method Before Conclusion" />
+              <GlassMetric tone="light" index="03 / Governance" label="Transparent Attribution" />
             </div>
             <div className="pt-2">
               <Link href="/about" className="btn-dark">
@@ -286,7 +278,7 @@ export function SpatialUniverse() {
             </Link>
           </div>
 
-          <div className="border border-white/12 bg-[#080A0D]/55 p-8 md:p-10">
+          <GlassPanel variant="elevated" className="p-8 md:p-10">
             {intelligenceArticles.length > 0 ? (
               <div className="grid gap-5 sm:grid-cols-2">
                 {intelligenceArticles.map((article) => (
@@ -324,7 +316,7 @@ export function SpatialUniverse() {
                 </div>
               </div>
             )}
-          </div>
+          </GlassPanel>
         </div>
       </section>
 
@@ -348,7 +340,7 @@ export function SpatialUniverse() {
             </p>
           </div>
 
-          <div className="mt-12 grid gap-0 border border-white/12 bg-[#10141A]/75 md:grid-cols-3">
+          <div className="glass-surface mt-12 grid gap-0 rounded-2xl md:grid-cols-3">
             <div className="border-b border-white/10 p-7 md:border-b-0">
               <Mail className="text-[#C9A227]" size={20} aria-hidden="true" />
               <h3 className="font-display mt-5 text-lg font-normal text-[#F2F0E9]">Institutional enquiries</h3>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/page-hero";
 import { MethodologySpatial } from "@/components/spatial/methodology-spatial";
+import { GlassBadge, GlassCard, GlassPanel } from "@/components/glass/glass";
 import { Binary, ChartNoAxesCombined, Database, FlaskConical } from "lucide-react";
 
 export const metadata: Metadata = {
@@ -57,25 +58,23 @@ export default function ResearchPage() {
             </h2>
           </div>
 
-          <div className="mt-14 grid gap-0 border-t border-black/12 md:grid-cols-2">
-            {DISCIPLINES.map((item, idx) => {
+          <div className="mt-12 grid gap-5 md:grid-cols-2">
+            {DISCIPLINES.map((item) => {
               const Icon = item.icon;
               return (
-                <div
+                <GlassCard
                   key={item.number}
-                  className={`border-b border-black/12 py-9 ${
-                    idx % 2 === 1 ? "md:border-l md:border-black/12 md:pl-10" : "md:pr-10"
-                  }`}
+                  variant="light"
+                  interactive
+                  className="p-7 md:p-8"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs tracking-[0.2em] text-[#8C6D14]">
-                      {item.number}
-                    </span>
+                    <GlassBadge tone="light">{item.number}</GlassBadge>
                     <Icon size={18} className="text-[#8C6D14]" aria-hidden="true" />
                   </div>
                   <h3 className="type-card mt-5 text-[#0B0E13]">{item.title}</h3>
                   <p className="type-body-sm mt-3 max-w-lg text-[#4E5561]">{item.body}</p>
-                </div>
+                </GlassCard>
               );
             })}
           </div>
@@ -91,7 +90,7 @@ export default function ResearchPage() {
               A result is only as useful as the method that supports it.
             </h2>
           </div>
-          <div className="space-y-6 text-sm leading-8 text-white/70 sm:text-base">
+          <GlassPanel variant="standard" className="space-y-6 p-7 sm:p-9 text-sm leading-8 text-white/70 sm:text-base">
             <p>
               Research is approached through clearly framed questions, appropriate data selection, explicit assumptions and repeatable analysis. Methods should be tested for sensitivity to data, parameter choices, costs and changing conditions.
             </p>
@@ -101,7 +100,7 @@ export default function ResearchPage() {
             <p className="border-l-2 border-[#C9A227] pl-5 text-white/60">
               The disciplines described here are areas of interest. They do not imply completed studies, validated models or performance results.
             </p>
-          </div>
+          </GlassPanel>
         </div>
       </section>
 
@@ -109,16 +108,18 @@ export default function ResearchPage() {
 
       {/* Obsidian Future Publications */}
       <section className="band-obsidian section-space">
-        <div className="container-shell grid gap-10 md:grid-cols-[.7fr_1.3fr]">
-          <div>
-            <div className="eyebrow">Future publications</div>
-            <h2 className="type-section mt-5 text-[#F2F0E9]">
-              A research record built in public, when ready.
-            </h2>
-          </div>
-          <p className="max-w-2xl text-sm leading-8 text-white/65 sm:text-base">
-            Research publications will be added to the Intelligence library only after appropriate factual and editorial review. No completed research papers or results are being represented here at this time.
-          </p>
+        <div className="container-shell">
+          <GlassPanel variant="elevated" className="grid gap-10 p-8 md:grid-cols-[.75fr_1.25fr] md:items-center md:p-10">
+            <div>
+              <div className="eyebrow">Future publications</div>
+              <h2 className="type-section mt-4 text-[#F2F0E9]">
+                A research record built in public, when ready.
+              </h2>
+            </div>
+            <p className="max-w-2xl text-sm leading-8 text-white/65 sm:text-base">
+              Research publications will be added to the Intelligence library only after appropriate factual and editorial review. No completed research papers or results are being represented here at this time.
+            </p>
+          </GlassPanel>
         </div>
       </section>
     </>

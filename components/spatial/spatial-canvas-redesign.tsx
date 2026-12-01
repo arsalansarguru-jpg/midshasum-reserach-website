@@ -11,6 +11,7 @@ import {
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
+import { IntelligenceFieldTerrain } from "@/components/spatial/intelligence-field-shader";
 
 export type SpatialVariant =
   | "institution"
@@ -698,13 +699,19 @@ function SpatialComposition({
   evidence,
 }: SceneProps) {
   const groups = useRef<Array<THREE.Group | null>>([]);
-  const progress = useRef(initialEnvironment ? ENVIRONMENTS.indexOf(initialEnvironment) / 4 : 0);
+  const initialIdx = initialEnvironment ? ENVIRONMENTS.indexOf(initialEnvironment) : 0;
+  const progress = useRef(initialIdx / 4);
+  const pointerRef = useRef({ x: 0, y: 0 });
+  const lastEnvIdx = useRef(initialIdx);
+  const [activeEnvIdx, setActiveEnvIdx] = useState(initialIdx);
   const targetCamera = useMemo(() => new THREE.Vector3(), []);
   const targetLook = useMemo(() => new THREE.Vector3(), []);
   const { camera, gl } = useThree();
 
   useFrame((state, delta) => {
     const reduced = reducedMotion ?? false;
+    pointerRef.current.x = reduced ? 0 : state.pointer.x;
+    pointerRef.current.y = reduced ? 0 : state.pointer.y;
 
     let tp = initialEnvironment ? ENVIRONMENTS.indexOf(initialEnvironment) / 4 : 0;
     const el = progressRef?.current;
@@ -716,6 +723,10 @@ function SpatialComposition({
     progress.current = THREE.MathUtils.damp(progress.current, tp, reduced ? 18 : 2.6, delta);
     const stage = progress.current * (ENVIRONMENTS.length - 1);
     const envIdx = Math.min(ENVIRONMENTS.length - 1, Math.round(stage));
+    if (envIdx !== lastEnvIdx.current) {
+      lastEnvIdx.current = envIdx;
+      setActiveEnvIdx(envIdx);
+    }
 
     const desktopPos: [number, number, number][] = [
       [2.35, 0.04, 0],
@@ -812,6 +823,14 @@ function SpatialComposition({
         <Lightformer form="rect" intensity={1.4} color="#c9a227" position={[0, -3, 4]} rotation={[Math.PI / 2, 0, 0]} scale={[4, 2, 1]} />
         <Lightformer form="ring" intensity={0.8} color="#e0eaf4" position={[0, 6, 0]} scale={[8, 8, 1]} />
       </Environment>
+
+      {/* Procedural GLSL Intelligence Field Topographic Horizon */}
+      <IntelligenceFieldTerrain
+        compact={compact}
+        reducedMotion={reducedMotion ?? false}
+        environmentIndex={activeEnvIdx}
+        pointerRef={pointerRef}
+      />
 
       {/* Chapter 01 — Institutional Core */}
       <group ref={(n) => { groups.current[0] = n; }}>

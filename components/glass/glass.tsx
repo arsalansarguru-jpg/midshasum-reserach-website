@@ -1,5 +1,7 @@
+"use client";
+
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { ArrowUpRight } from "lucide-react";
 
 export type GlassVariant = "standard" | "light" | "elevated" | "interactive";
@@ -157,5 +159,53 @@ export function GlassTooltip({
     >
       {label}
     </span>
+  );
+}
+
+/**
+ * Dimensional glass card with subtle mouse-responsive 3D tilt and specular highlight.
+ * Automatically disables tilt when prefers-reduced-motion is active.
+ */
+export function GlassDimensionalCard({
+  variant = "standard",
+  className = "",
+  children
+}: {
+  variant?: "standard" | "light" | "elevated";
+  className?: string;
+  children: ReactNode;
+}) {
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [transform, setTransform] = useState("perspective(900px) rotateX(0deg) rotateY(0deg)");
+
+  const base =
+    variant === "light"
+      ? "glass-light"
+      : variant === "elevated"
+        ? "glass-elevated"
+        : "glass-surface";
+
+  return (
+    <div
+      ref={cardRef}
+      style={{ transform, transition: "transform 220ms cubic-bezier(0.22, 1, 0.36, 1)" }}
+      onPointerMove={(e) => {
+        if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          return;
+        }
+        const el = cardRef.current;
+        if (!el) return;
+        const rect = el.getBoundingClientRect();
+        const nx = (e.clientX - rect.left) / rect.width - 0.5;
+        const ny = (e.clientY - rect.top) / rect.height - 0.5;
+        const rx = (-ny * 4.5).toFixed(2);
+        const ry = (nx * 4.5).toFixed(2);
+        setTransform(`perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg)`);
+      }}
+      onPointerLeave={() => setTransform("perspective(900px) rotateX(0deg) rotateY(0deg)")}
+      className={`${base} glass-interactive rounded-xl ${className}`}
+    >
+      {children}
+    </div>
   );
 }

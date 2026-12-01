@@ -7,7 +7,8 @@ import { SpatialExperienceCanvas } from "@/components/spatial/spatial-canvas";
 import { SpatialErrorBoundary, SpatialViewport } from "@/components/spatial/spatial-viewport";
 import { ResearchFrontiers } from "@/components/spatial/research-frontiers";
 import { MethodologySpatial } from "@/components/spatial/methodology-spatial";
-import { GlassMetric, GlassPanel } from "@/components/glass/glass";
+import { GlassDimensionalCard, GlassMetric } from "@/components/glass/glass";
+import { initSpatialScrollMotion } from "@/lib/motion";
 import { intelligenceArticles } from "@/lib/intelligence";
 
 const spatialChapters = [
@@ -15,9 +16,9 @@ const spatialChapters = [
     id: "section-arrival",
     environment: "core" as const,
     index: "01 / 05",
-    eyebrow: "Chapter 01 · Institutional Core",
+    eyebrow: "Chapter 01 · The Intelligence Field",
     title: "MIDSHASUM RESEARCH",
-    body: "An independent research and technology institution exploring quantitative inquiry, financial technology and intelligent systems through disciplined investigation.",
+    body: "Independent research, advanced intelligence and engineered innovation for a world defined by complexity.",
     primary: { label: "Enter the institution", href: "#section-research-dimensions" },
     secondary: { label: "Explore frontiers", href: "#section-frontiers" }
   },
@@ -62,6 +63,7 @@ const spatialChapters = [
 ];
 
 export function SpatialUniverse() {
+  const universeRoot = useRef<HTMLDivElement>(null);
   const journey = useRef<HTMLElement>(null);
   const [compact, setCompact] = useState(true);
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -77,6 +79,8 @@ export function SpatialUniverse() {
     updateQuality();
     updateMotion();
 
+    const cleanupMotion = initSpatialScrollMotion(universeRoot.current);
+
     if (element && "IntersectionObserver" in window) {
       observer = new IntersectionObserver(
         ([entry]) => setSceneVisible(entry.isIntersecting),
@@ -90,6 +94,7 @@ export function SpatialUniverse() {
     window.addEventListener("resize", updateQuality, { passive: true });
     motionPreference.addEventListener("change", updateMotion);
     return () => {
+      cleanupMotion();
       window.removeEventListener("resize", updateQuality);
       motionPreference.removeEventListener("change", updateMotion);
       observer?.disconnect();
@@ -97,7 +102,7 @@ export function SpatialUniverse() {
   }, []);
 
   return (
-    <div className="relative bg-[#080A0D] text-[#F2F0E9]">
+    <div ref={universeRoot} className="relative bg-[#080A0D] text-[#F2F0E9]">
       {/* ─── 5-CHAPTER CONTINUOUS SPATIAL JOURNEY ─── */}
       <section
         ref={journey}
@@ -225,23 +230,23 @@ export function SpatialUniverse() {
         className="band-ivory border-y border-black/10 py-24 md:py-32"
       >
         <div className="container-shell grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
-          <div>
+          <div data-motion-reveal>
             <p className="eyebrow-ivory">Independent Research Institution</p>
             <h2 className="type-section mt-5 text-[#0B0E13]">
               Built for enquiry, <span className="text-[#8C6D14]">not noise.</span>
             </h2>
           </div>
-          <div className="space-y-6">
+          <div className="space-y-6" data-motion-reveal>
             <p className="type-body text-[#4E5561]">
               MidShaSum Research is an independent research and technology institution dedicated to quantitative inquiry, financial technology, computational science, and intelligent systems.
             </p>
             <p className="type-body-sm text-[#4E5561]">
               Rather than publishing speculative claims or chasing short-lived cycles, the institution is structured around verifiable evidence, deterministic engineering, and long-horizon inquiry.
             </p>
-            <div className="grid gap-4 border-t border-black/10 pt-8 sm:grid-cols-3">
-              <GlassMetric tone="light" index="01 / Focus" label="Quantitative & Systems" />
-              <GlassMetric tone="light" index="02 / Standard" label="Method Before Conclusion" />
-              <GlassMetric tone="light" index="03 / Governance" label="Transparent Attribution" />
+            <div className="grid gap-4 border-t border-black/10 pt-8 sm:grid-cols-3" data-motion-stagger>
+              <div data-motion-item><GlassMetric tone="light" index="01 / Focus" label="Quantitative & Systems" /></div>
+              <div data-motion-item><GlassMetric tone="light" index="02 / Standard" label="Method Before Conclusion" /></div>
+              <div data-motion-item><GlassMetric tone="light" index="03 / Governance" label="Transparent Attribution" /></div>
             </div>
             <div className="pt-2">
               <Link href="/about" className="btn-dark">
@@ -278,7 +283,7 @@ export function SpatialUniverse() {
             </Link>
           </div>
 
-          <GlassPanel variant="elevated" className="p-8 md:p-10">
+          <GlassDimensionalCard variant="elevated" className="p-8 md:p-10">
             {intelligenceArticles.length > 0 ? (
               <div className="grid gap-5 sm:grid-cols-2">
                 {intelligenceArticles.map((article) => (
@@ -316,7 +321,7 @@ export function SpatialUniverse() {
                 </div>
               </div>
             )}
-          </GlassPanel>
+          </GlassDimensionalCard>
         </div>
       </section>
 

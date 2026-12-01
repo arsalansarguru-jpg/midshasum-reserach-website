@@ -40,21 +40,21 @@
       "progress": 0.5,
       "cameraX": -0.506,
       "cameraZ": 11.1,
-      "triangles": 18976
+      "triangles": 2048
     },
     {
       "environment": "intelligence",
       "progress": 0.75,
       "cameraX": 0.394,
       "cameraZ": 9.341,
-      "triangles": 22310
+      "triangles": 5382
     },
     {
       "environment": "outlook",
       "progress": 0.98,
       "cameraX": -0.656,
       "cameraZ": 9.813,
-      "triangles": 21954
+      "triangles": 5026
     }
   ],
   "scrollChangedPerspective": true,

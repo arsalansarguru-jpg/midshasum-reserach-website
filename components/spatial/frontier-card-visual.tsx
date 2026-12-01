@@ -2,24 +2,15 @@
 
 import { useEffect, useRef } from "react";
 
-export type FrontierVisualId =
-  | "artificial-intelligence"
-  | "computational-intelligence"
-  | "advanced-engineering"
-  | "quantum-computing"
-  | "autonomous-systems"
-  | "scientific-computing"
-  | "emerging-technologies"
-  | "complex-systems";
-
 interface Props {
   id: string;
 }
 
 /**
- * Renders a unique, continuous, mouse-responsive 3D procedural animation
- * tailored to each Frontiers of Inquiry exhibition card.
- * Pauses automatically when off-screen or when prefers-reduced-motion is enabled.
+ * Renders 8 domain-authentic, studio-consistent procedural 3D visualizations
+ * for the Frontiers of Inquiry exhibition gallery.
+ * Shared material palette: Obsidian, Titanium (#8EA0AA), Brushed Gold (#C9A227 / #E1C46B), Architectural Glass.
+ * States: IDLE (autonomous physics), INTERACTION (pointer orientation & pulse), CINEMATIC (layered depth).
  */
 export function FrontierCardVisual({ id }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -31,8 +22,7 @@ export function FrontierCardVisual({ id }: Props) {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (motionQuery.matches) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     let raf = 0;
     let visible = false;
@@ -86,95 +76,223 @@ export function FrontierCardVisual({ id }: Props) {
       y * Math.sin(a) + z * Math.cos(a)
     ];
 
-    // 01: Topographic Intelligence — contour deformation + central vortex + travelling gold light
-    const drawTopographic = (t: number, cx: number, cy: number) => {
-      const rings = 11;
+    // 01 — Artificial Intelligence: Layered Neural Architecture + Travelling Signal Pulses
+    const drawNeuralArchitecture = (t: number, cx: number, cy: number) => {
+      const layers = [
+        [-68, [-48, 0, 48]],
+        [-22, [-62, -20, 20, 62]],
+        [24, [-54, -18, 18, 54]],
+        [70, [-36, 0, 36]]
+      ] as const;
+
+      const ay = Math.sin(t * 0.35) * 0.25 + smoothPx * 0.55;
+      const ax = Math.cos(t * 0.28) * 0.14 + smoothPy * 0.4;
+
+      const projectedLayers = layers.map(([lx, ys]) =>
+        ys.map((ly, idx) => {
+          const lz = Math.sin(t * 0.9 + idx * 1.4 + lx * 0.05) * 18;
+          const [x1, z1] = rotY(lx, lz, ay);
+          const [y2, z2] = rotX(ly - 8, z1, ax);
+          return project(x1, y2, z2, cx, cy);
+        })
+      );
+
+      // Synaptic pathways + travelling signal pulses
+      for (let l = 0; l < projectedLayers.length - 1; l++) {
+        const curr = projectedLayers[l];
+        const next = projectedLayers[l + 1];
+        curr.forEach((a, i) => {
+          next.forEach((b, j) => {
+            if ((i + j) % 2 === 0 || curr.length <= 3) {
+              ctx.beginPath();
+              ctx.moveTo(a.x, a.y);
+              ctx.lineTo(b.x, b.y);
+              ctx.strokeStyle = "rgba(142, 160, 170, 0.16)";
+              ctx.lineWidth = 0.75;
+              ctx.stroke();
+
+              // Signal pulse along active pathway
+              if ((i + j + l) % 3 === 0) {
+                const phase = (t * 0.65 + (i * 0.31 + j * 0.23 + l * 0.19)) % 1;
+                const px = a.x + (b.x - a.x) * phase;
+                const py = a.y + (b.y - a.y) * phase;
+                ctx.beginPath();
+                ctx.arc(px, py, 2.0, 0, Math.PI * 2);
+                ctx.fillStyle = "rgba(225, 196, 107, 0.9)";
+                ctx.fill();
+              }
+            }
+          });
+        });
+      }
+
+      // Layer nodes
+      projectedLayers.forEach((layer, lIdx) => {
+        layer.forEach((p, nIdx) => {
+          const glow = 0.5 + 0.5 * Math.sin(t * 1.8 - lIdx * 0.9 + nIdx);
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 2.8 + glow * 1.1, 0, Math.PI * 2);
+          ctx.fillStyle = glow > 0.72 ? "rgba(225, 196, 107, 0.92)" : "rgba(242, 240, 233, 0.65)";
+          ctx.fill();
+        });
+      });
+    };
+
+    // 02 — Computational Intelligence: Non-Convex Optimization Manifold + Converging Agents
+    const drawOptimizationManifold = (t: number, cx: number, cy: number) => {
+      const rings = 9;
+      const ay = t * 0.2 + smoothPx * 0.6;
+      const ax = 0.62 + smoothPy * 0.35;
       for (let r = 1; r <= rings; r++) {
-        const baseR = (r / rings) * Math.min(width, height) * 0.44;
-        const isGoldRing = r % 3 === 0 || r === 5;
+        const rad = r * 11;
         ctx.beginPath();
-        const steps = 64;
-        for (let i = 0; i <= steps; i++) {
-          const ang = (i / steps) * Math.PI * 2;
-          const wave =
-            Math.sin(ang * 3 + t * 1.1 + r * 0.45) * 6 +
-            Math.cos(ang * 5 - t * 0.85) * 3.5;
-          const vortexTwist = ang + Math.sin(t * 0.6 + r * 0.3) * 0.25 + smoothPx * 0.35;
-          const px = Math.cos(vortexTwist) * (baseR + wave) + smoothPx * (12 - r);
-          const py = Math.sin(vortexTwist) * (baseR * 0.72 + wave * 0.7) + smoothPy * (12 - r);
-          const pt = project(px, py - 10, Math.sin(ang + t) * 18, cx, cy);
-          if (i === 0) ctx.moveTo(pt.x, pt.y);
-          else ctx.lineTo(pt.x, pt.y);
+        for (let i = 0; i <= 48; i++) {
+          const a = (i / 48) * Math.PI * 2;
+          const x0 = Math.cos(a) * rad;
+          const z0 = Math.sin(a) * rad;
+          const y0 = Math.sin(rad * 0.08 - t * 1.2) * 14 + Math.cos(a * 3 + t * 0.6) * 8;
+          const [x1, z1] = rotY(x0, z0, ay);
+          const [y2, z2] = rotX(y0, z1, ax);
+          const p = project(x1, y2, z2, cx, cy - 6);
+          if (i === 0) ctx.moveTo(p.x, p.y);
+          else ctx.lineTo(p.x, p.y);
         }
         ctx.closePath();
-        ctx.strokeStyle = isGoldRing
-          ? `rgba(225, 196, 107, ${0.28 + 0.16 * Math.sin(t * 1.6 + r)})`
-          : "rgba(255, 255, 255, 0.10)";
-        ctx.lineWidth = isGoldRing ? 1.2 : 0.7;
+        ctx.strokeStyle = r % 3 === 0 ? "rgba(201, 162, 39, 0.42)" : "rgba(142, 160, 170, 0.16)";
+        ctx.lineWidth = r % 3 === 0 ? 1.1 : 0.7;
         ctx.stroke();
       }
-      // Travelling gold vortex node
-      const orbAng = t * 1.3;
-      const orbR = Math.min(width, height) * 0.22;
-      const ox = cx + Math.cos(orbAng) * orbR + smoothPx * 10;
-      const oy = cy - 10 + Math.sin(orbAng) * orbR * 0.72 + smoothPy * 10;
-      const grad = ctx.createRadialGradient(ox, oy, 1, ox, oy, 18);
-      grad.addColorStop(0, "rgba(225, 196, 107, 0.85)");
-      grad.addColorStop(1, "rgba(201, 162, 39, 0)");
-      ctx.fillStyle = grad;
+      // Converging optimization particles
+      for (let k = 0; k < 6; k++) {
+        const prog = (t * 0.32 + k / 6) % 1;
+        const rad = (1 - prog) * 92;
+        const ang = k * 1.05 + prog * 4.2 + smoothPx * 0.5;
+        const x0 = Math.cos(ang) * rad;
+        const z0 = Math.sin(ang) * rad;
+        const y0 = Math.sin(rad * 0.08 - t * 1.2) * 14;
+        const [x1, z1] = rotY(x0, z0, ay);
+        const [y2, z2] = rotX(y0, z1, ax);
+        const p = project(x1, y2, z2, cx, cy - 6);
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 2.4, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(225, 196, 107, 0.95)";
+        ctx.fill();
+      }
+    };
+
+    // 03 — Advanced Engineering: Exploded Coaxial Mechanical Assembly + Turbine Blades
+    const drawEngineeredAssembly = (t: number, cx: number, cy: number) => {
+      const tx = cx + smoothPx * 10;
+      const ty = cy - 8 + smoothPy * 8;
+      // Outer titanium stator ring with ticks
+      ctx.save();
+      ctx.translate(tx, ty);
+      ctx.rotate(t * 0.18 + smoothPx * 0.3);
       ctx.beginPath();
-      ctx.arc(ox, oy, 18, 0, Math.PI * 2);
+      ctx.arc(0, 0, 88, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(142, 160, 170, 0.35)";
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      for (let i = 0; i < 24; i++) {
+        const a = (i / 24) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * 82, Math.sin(a) * 82);
+        ctx.lineTo(Math.cos(a) * 90, Math.sin(a) * 90);
+        ctx.strokeStyle = i % 6 === 0 ? "rgba(225, 196, 107, 0.85)" : "rgba(255, 255, 255, 0.22)";
+        ctx.lineWidth = i % 6 === 0 ? 1.5 : 0.8;
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Counter-rotating turbine blades
+      ctx.save();
+      ctx.translate(tx, ty);
+      ctx.rotate(-t * 0.55);
+      for (let b = 0; b < 12; b++) {
+        const a = (b / 12) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * 24, Math.sin(a) * 24);
+        ctx.lineTo(Math.cos(a + 0.22) * 68, Math.sin(a + 0.22) * 68);
+        ctx.strokeStyle = b % 3 === 0 ? "rgba(201, 162, 39, 0.58)" : "rgba(242, 240, 233, 0.24)";
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.arc(0, 0, 24, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(225, 196, 107, 0.75)";
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.restore();
+    };
+
+    // 04 — Quantum Computing: Cryogenic Tiered Discs + Phase-Coupled Qubit Core
+    const drawQuantumCryostat = (t: number, cx: number, cy: number) => {
+      const tiers = [
+        { y: -74, r: 68 },
+        { y: -40, r: 54 },
+        { y: -6, r: 42 },
+        { y: 28, r: 30 }
+      ];
+      tiers.forEach((tier, idx) => {
+        const bob = Math.sin(t * 1.1 + idx * 0.8) * 3;
+        const rx = tier.r;
+        const ry = tier.r * (0.26 + smoothPy * 0.06);
+        ctx.beginPath();
+        ctx.ellipse(cx + smoothPx * (4 - idx) * 2, cy + tier.y + bob, rx, ry, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = idx % 2 === 0 ? "rgba(225, 196, 107, 0.5)" : "rgba(142, 160, 170, 0.35)";
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+      });
+      // Vertical cryogenic suspension rods + central qubit pulse
+      [-1, 1].forEach((side) => {
+        ctx.beginPath();
+        ctx.moveTo(cx + side * 26, cy - 74);
+        ctx.lineTo(cx + side * 12, cy + 56);
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.16)";
+        ctx.lineWidth = 0.8;
+        ctx.stroke();
+      });
+      const pulse = 5 + Math.sin(t * 2.4) * 2.5;
+      ctx.beginPath();
+      ctx.arc(cx, cy + 58, pulse, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(225, 196, 107, 0.85)";
       ctx.fill();
     };
 
-    // 02: Computational Structures — rotating nested geometric vertices + connections
-    const drawComputational = (t: number, cx: number, cy: number) => {
-      const verts: [number, number, number][] = [
-        [0, -78, 0], [0, 78, 0],
-        [-68, 0, 0], [68, 0, 0],
-        [0, 0, -68], [0, 0, 68],
-        [-42, -42, 42], [42, -42, -42],
-        [-42, 42, -42], [42, 42, 42]
-      ];
-      const edges: [number, number][] = [
-        [0, 2], [0, 3], [0, 4], [0, 5],
-        [1, 2], [1, 3], [1, 4], [1, 5],
-        [2, 5], [5, 3], [3, 4], [4, 2],
-        [6, 7], [7, 8], [8, 9], [9, 6],
-        [0, 6], [1, 9], [2, 8], [3, 7]
-      ];
-      const ay = t * 0.55 + smoothPx * 0.8;
-      const ax = 0.35 + Math.sin(t * 0.4) * 0.2 + smoothPy * 0.6;
-      const pts = verts.map(([vx, vy, vz], idx) => {
-        const pulse = idx >= 6 ? 1 + Math.sin(t * 1.4 + idx) * 0.12 : 1;
-        const [x1, z1] = rotY(vx * pulse, vz * pulse, ay + (idx >= 6 ? t * 0.25 : 0));
-        const [y2, z2] = rotX(vy * pulse, z1, ax);
-        return project(x1, y2, z2, cx, cy - 8);
-      });
-      edges.forEach(([a, b], idx) => {
+    // 05 — Autonomous Systems: 3-Axis Gimbal & State-Estimation Sweep
+    const drawAutonomousGimbal = (t: number, cx: number, cy: number) => {
+      const tx = cx + smoothPx * 8;
+      const ty = cy - 8 + smoothPy * 8;
+      [76, 56, 36].forEach((r, idx) => {
+        ctx.save();
+        ctx.translate(tx, ty);
+        ctx.rotate(t * (idx % 2 === 0 ? 0.38 : -0.52) + idx);
+        ctx.scale(1, 0.55 + 0.35 * Math.sin(t * 0.7 + idx));
         ctx.beginPath();
-        ctx.moveTo(pts[a].x, pts[a].y);
-        ctx.lineTo(pts[b].x, pts[b].y);
-        ctx.strokeStyle = idx >= 12 ? "rgba(225, 196, 107, 0.45)" : "rgba(255, 255, 255, 0.18)";
-        ctx.lineWidth = idx >= 12 ? 1.15 : 0.8;
+        ctx.arc(0, 0, r, 0, Math.PI * 1.65);
+        ctx.strokeStyle = idx === 1 ? "rgba(225, 196, 107, 0.65)" : "rgba(142, 160, 170, 0.35)";
+        ctx.lineWidth = idx === 1 ? 1.4 : 1.0;
         ctx.stroke();
+        ctx.restore();
       });
-      pts.forEach((p, i) => {
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, i < 6 ? 2.4 : 1.8, 0, Math.PI * 2);
-        ctx.fillStyle = i < 6 ? "rgba(225, 196, 107, 0.85)" : "rgba(242, 240, 233, 0.65)";
-        ctx.fill();
-      });
+      // Sweeping sensor vector
+      const sweepAng = t * 1.15 + smoothPx * 0.8;
+      ctx.beginPath();
+      ctx.moveTo(tx, ty);
+      ctx.lineTo(tx + Math.cos(sweepAng) * 76, ty + Math.sin(sweepAng) * 76);
+      ctx.strokeStyle = "rgba(225, 196, 107, 0.75)";
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
     };
 
-    // 03 / 06: Parametric / Mathematical Surface — deforming 3D wireframe lattice
-    const drawParametric = (t: number, cx: number, cy: number, variant: "engineering" | "math") => {
+    // 06 — Scientific Computing: Parametric Wave & Isoline Solver
+    const drawParametricSolver = (t: number, cx: number, cy: number) => {
       const cols = 12;
       const rows = 10;
-      const spanX = width * 0.72;
+      const spanX = width * 0.74;
       const spanZ = 140;
-      const ay = smoothPx * 0.45 + (variant === "engineering" ? t * 0.15 : 0.2);
-      const ax = 0.55 + smoothPy * 0.3;
+      const ay = 0.25 + smoothPx * 0.45;
+      const ax = 0.58 + smoothPy * 0.3;
       const grid: { x: number; y: number }[][] = [];
       for (let r = 0; r <= rows; r++) {
         const rowPts: { x: number; y: number }[] = [];
@@ -183,15 +301,14 @@ export function FrontierCardVisual({ id }: Props) {
           const v = r / rows - 0.5;
           const x0 = u * spanX;
           const z0 = v * spanZ;
-          const y0 =
-            Math.sin(u * 6 + t * 1.3) * Math.cos(v * 5 - t * 0.9) * 24 +
-            (variant === "math" ? Math.sin((u + v) * 8 + t) * 10 : 0);
+          const y0 = Math.sin(u * 6 + t * 1.35) * Math.cos(v * 5 - t * 0.95) * 24;
           const [x1, z1] = rotY(x0, z0, ay);
           const [y2, z2] = rotX(y0, z1, ax);
-          rowPts.push(project(x1, y2 + 12, z2, cx, cy));
+          rowPts.push(project(x1, y2 + 8, z2, cx, cy));
         }
         grid.push(rowPts);
       }
+      const activeRow = Math.floor(((Math.sin(t * 0.9) + 1) * 0.5) * rows);
       for (let r = 0; r <= rows; r++) {
         ctx.beginPath();
         for (let c = 0; c <= cols; c++) {
@@ -199,58 +316,54 @@ export function FrontierCardVisual({ id }: Props) {
           if (c === 0) ctx.moveTo(p.x, p.y);
           else ctx.lineTo(p.x, p.y);
         }
-        const isHighlight = r === Math.floor((Math.sin(t * 0.8) * 0.5 + 0.5) * rows);
-        ctx.strokeStyle = isHighlight ? "rgba(225, 196, 107, 0.55)" : "rgba(201, 162, 39, 0.22)";
-        ctx.lineWidth = isHighlight ? 1.3 : 0.75;
-        ctx.stroke();
-      }
-      for (let c = 0; c <= cols; c++) {
-        ctx.beginPath();
-        for (let r = 0; r <= rows; r++) {
-          const p = grid[r][c];
-          if (r === 0) ctx.moveTo(p.x, p.y);
-          else ctx.lineTo(p.x, p.y);
-        }
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.09)";
-        ctx.lineWidth = 0.65;
+        ctx.strokeStyle = r === activeRow ? "rgba(225, 196, 107, 0.65)" : "rgba(201, 162, 39, 0.22)";
+        ctx.lineWidth = r === activeRow ? 1.4 : 0.75;
         ctx.stroke();
       }
     };
 
-    // 04 / 05: Concentric Mechanical / Quantum Rings + Turbine Arcs
-    const drawConcentricRings = (t: number, cx: number, cy: number) => {
-      const rings = 5;
-      for (let i = 1; i <= rings; i++) {
-        const radius = i * 18 + 14;
-        const speed = (i % 2 === 0 ? 1 : -1) * (0.4 + i * 0.14);
-        const start = t * speed + smoothPx * i * 0.25;
-        ctx.save();
-        ctx.translate(cx + smoothPx * 6, cy - 8 + smoothPy * 6);
-        ctx.scale(1, 0.78 + Math.sin(t * 0.5 + i) * 0.08);
+    // 07 — Emerging Technologies: Crystalline Bravais Lattice + Photon Beam
+    const drawCrystalLattice = (t: number, cx: number, cy: number) => {
+      const ay = t * 0.32 + smoothPx * 0.7;
+      const ax = 0.42 + smoothPy * 0.5;
+      const pts: { x: number; y: number }[] = [];
+      [-40, 0, 40].forEach((x) => {
+        [-40, 0, 40].forEach((y) => {
+          [-40, 40].forEach((z) => {
+            const [x1, z1] = rotY(x, z, ay);
+            const [y2, z2] = rotX(y, z1, ax);
+            pts.push(project(x1, y2 - 8, z2, cx, cy));
+          });
+        });
+      });
+      for (let i = 0; i < pts.length; i++) {
+        if (i + 1 < pts.length && i % 2 === 0) {
+          ctx.beginPath();
+          ctx.moveTo(pts[i].x, pts[i].y);
+          ctx.lineTo(pts[i + 1].x, pts[i + 1].y);
+          ctx.strokeStyle = "rgba(142, 160, 170, 0.28)";
+          ctx.lineWidth = 0.8;
+          ctx.stroke();
+        }
         ctx.beginPath();
-        ctx.arc(0, 0, radius, start, start + Math.PI * 1.45);
-        ctx.strokeStyle = i % 2 === 1 ? "rgba(225, 196, 107, 0.48)" : "rgba(255, 255, 255, 0.22)";
-        ctx.lineWidth = i === 3 ? 1.6 : 1;
-        ctx.stroke();
-        ctx.restore();
+        ctx.arc(pts[i].x, pts[i].y, i % 4 === 0 ? 2.5 : 1.6, 0, Math.PI * 2);
+        ctx.fillStyle = i % 4 === 0 ? "rgba(225, 196, 107, 0.88)" : "rgba(242, 240, 233, 0.55)";
+        ctx.fill();
       }
     };
 
-    // 07 / 08: Attractor / Photonic Phase Filaments
-    const drawAttractor = (t: number, cx: number, cy: number) => {
-      const strands = 4;
-      for (let s = 0; s < strands; s++) {
+    // 08 — Complex Systems: Coupled Phase-Space Attractor & Contagion Hubs
+    const drawComplexAttractor = (t: number, cx: number, cy: number) => {
+      for (let s = 0; s < 3; s++) {
         ctx.beginPath();
-        for (let i = 0; i <= 72; i++) {
-          const p = (i / 72) * Math.PI * 2;
-          const x = Math.sin(p * 2 + t * 0.8 + s * 1.1) * 70 + smoothPx * 14;
-          const y = Math.cos(p * 3 - t * 0.6 + s * 0.7) * 54 + smoothPy * 14;
-          const px = cx + x;
-          const py = cy - 8 + y;
-          if (i === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
+        for (let i = 0; i <= 80; i++) {
+          const p = (i / 80) * Math.PI * 2;
+          const x = cx + Math.sin(p * 2 + t * 0.7 + s * 1.2) * 72 + smoothPx * 12;
+          const y = cy - 8 + Math.cos(p * 3 - t * 0.55 + s * 0.8) * 54 + smoothPy * 10;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
         }
-        ctx.strokeStyle = s === 0 ? "rgba(225, 196, 107, 0.52)" : "rgba(201, 162, 39, 0.18)";
+        ctx.strokeStyle = s === 0 ? "rgba(225, 196, 107, 0.55)" : "rgba(142, 160, 170, 0.22)";
         ctx.lineWidth = s === 0 ? 1.3 : 0.8;
         ctx.stroke();
       }
@@ -272,22 +385,31 @@ export function FrontierCardVisual({ id }: Props) {
       const cx = width * 0.5;
       const cy = height * 0.5;
 
-      if (id === "artificial-intelligence") {
-        drawTopographic(time, cx, cy);
-      } else if (id === "computational-intelligence") {
-        drawComputational(time, cx, cy);
-      } else if (id === "advanced-engineering") {
-        drawConcentricRings(time, cx, cy);
-      } else if (id === "quantum-computing") {
-        drawConcentricRings(time * 0.85 + 1.2, cx, cy);
-      } else if (id === "autonomous-systems") {
-        drawComputational(time * 0.8 + 0.9, cx, cy);
-      } else if (id === "scientific-computing") {
-        drawParametric(time, cx, cy, "math");
-      } else if (id === "emerging-technologies") {
-        drawParametric(time * 0.9, cx, cy, "engineering");
-      } else {
-        drawAttractor(time, cx, cy);
+      switch (id) {
+        case "artificial-intelligence":
+          drawNeuralArchitecture(time, cx, cy);
+          break;
+        case "computational-intelligence":
+          drawOptimizationManifold(time, cx, cy);
+          break;
+        case "advanced-engineering":
+          drawEngineeredAssembly(time, cx, cy);
+          break;
+        case "quantum-computing":
+          drawQuantumCryostat(time, cx, cy);
+          break;
+        case "autonomous-systems":
+          drawAutonomousGimbal(time, cx, cy);
+          break;
+        case "scientific-computing":
+          drawParametricSolver(time, cx, cy);
+          break;
+        case "emerging-technologies":
+          drawCrystalLattice(time, cx, cy);
+          break;
+        default:
+          drawComplexAttractor(time, cx, cy);
+          break;
       }
 
       raf = requestAnimationFrame(tick);
@@ -313,7 +435,7 @@ export function FrontierCardVisual({ id }: Props) {
       onPointerLeave={() => {
         pointerRef.current.active = false;
       }}
-      className="pointer-events-auto absolute inset-0 z-10 h-full w-full mix-blend-screen opacity-85"
+      className="pointer-events-auto absolute inset-0 z-10 h-full w-full mix-blend-screen opacity-90"
     />
   );
 }

@@ -51,6 +51,7 @@ const FIELD_VERTEX_SHADER = /* glsl */ `
 const SURFACE_FRAGMENT_SHADER = /* glsl */ `
   uniform float uTime;
   uniform float uGoldMix;
+  uniform float uOpacity;
 
   varying float vElevation;
   varying vec3 vWorldPos;
@@ -83,13 +84,14 @@ const SURFACE_FRAGMENT_SHADER = /* glsl */ `
     float radial = distance(vUv, vec2(0.5));
     float alpha = 1.0 - smoothstep(0.28, 0.5, radial);
 
-    gl_FragColor = vec4(col, alpha * 0.88);
+    gl_FragColor = vec4(col, alpha * 0.88 * uOpacity);
   }
 `;
 
 const WIREFRAME_FRAGMENT_SHADER = /* glsl */ `
   uniform float uTime;
   uniform float uGoldMix;
+  uniform float uOpacity;
 
   varying float vElevation;
   varying vec3 vWorldPos;
@@ -109,7 +111,7 @@ const WIREFRAME_FRAGMENT_SHADER = /* glsl */ `
 
     float radial = distance(vUv, vec2(0.5));
     float fade = 1.0 - smoothstep(0.22, 0.49, radial);
-    float alpha = fade * (0.14 + elevNorm * 0.22 + vPointerGlow * 0.18);
+    float alpha = fade * (0.14 + elevNorm * 0.22 + vPointerGlow * 0.18) * uOpacity;
 
     gl_FragColor = vec4(wireCol, alpha);
   }
@@ -137,6 +139,7 @@ export function IntelligenceFieldTerrain({
       uAmplitude: { value: 0.72 },
       uFrequency: { value: 1.0 },
       uGoldMix: { value: 0.9 },
+      uOpacity: { value: 1.0 },
     }),
     []
   );
@@ -148,6 +151,7 @@ export function IntelligenceFieldTerrain({
       uAmplitude: { value: 0.72 },
       uFrequency: { value: 1.0 },
       uGoldMix: { value: 0.95 },
+      uOpacity: { value: 1.0 },
     }),
     []
   );
@@ -185,6 +189,7 @@ export function IntelligenceFieldTerrain({
     };
   }, [geometry, surfaceMaterial, wireMaterial]);
 
+  const groupRef = useRef<THREE.Group>(null);
   const smoothPointer = useRef(new THREE.Vector2(0, 0));
 
   useFrame((_, delta) => {
@@ -210,10 +215,16 @@ export function IntelligenceFieldTerrain({
     wireUniforms.uFrequency.value = surfaceUniforms.uFrequency.value;
     surfaceUniforms.uGoldMix.value = THREE.MathUtils.damp(surfaceUniforms.uGoldMix.value, targetGold, 2.5, dt);
     wireUniforms.uGoldMix.value = surfaceUniforms.uGoldMix.value;
+    const targetOpacity = environmentIndex === 0 ? 1.0 : 0.0;
+    surfaceUniforms.uOpacity.value = THREE.MathUtils.damp(surfaceUniforms.uOpacity.value, targetOpacity, 3.2, dt);
+    wireUniforms.uOpacity.value = surfaceUniforms.uOpacity.value;
+    if (groupRef.current) {
+      groupRef.current.visible = surfaceUniforms.uOpacity.value > 0.01;
+    }
   });
 
   return (
-    <group position={compact ? [0, -2.55, -2.2] : [0.8, -2.05, -2.4]} rotation={[-Math.PI * 0.42, 0, -0.14]}>
+    <group ref={groupRef} position={compact ? [0, -2.55, -2.2] : [0.8, -2.05, -2.4]} rotation={[-Math.PI * 0.42, 0, -0.14]}>
       <mesh geometry={geometry} material={surfaceMaterial} />
       <mesh geometry={geometry} material={wireMaterial} position={[0, 0, 0.015]} />
     </group>

@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Compass, X } from "lucide-react";
 import { ParallaxSlider, type ParallaxSlide } from "@/components/block/parallax-slider";
+import { FrontierCardVisual } from "@/components/spatial/frontier-card-visual";
 
 export interface ResearchFrontierDomain {
   id: string;
@@ -111,11 +112,13 @@ export function ResearchFrontiers() {
   }
 
   const slides: ParallaxSlide[] = RESEARCH_FRONTIER_DOMAINS.map((domain) => ({
+    id: domain.id,
     title: `${domain.code} — ${domain.title}`,
     image: domain.image,
     alt: domain.alt,
     href: `#frontier-${domain.id}`,
-    focus: "50% 50%"
+    focus: "50% 50%",
+    renderOverlay: () => <FrontierCardVisual id={domain.id} />
   }));
 
   return (

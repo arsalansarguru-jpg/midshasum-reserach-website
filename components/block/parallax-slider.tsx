@@ -6,12 +6,14 @@ import { cn } from "@/lib/utils";
 import "./parallax-slider.css";
 
 export interface ParallaxSlide {
+  id?: string;
   title: string;
   image: string;
   alt?: string;
   href?: string;
   /** Part of the image to keep in view, as `x% y%` like `object-position`. Defaults to the center. */
   focus?: string;
+  renderOverlay?: () => ReactNode;
 }
 
 export type ParallaxSliderOrientation = "portrait" | "landscape";
@@ -343,6 +345,7 @@ export function ParallaxSlider({
                       decoding="async"
                       style={{ objectPosition: slide.focus }}
                     />
+                    {copy >= 1 && copy <= 3 && slide.renderOverlay ? slide.renderOverlay() : null}
                   </span>
                   <span className="obsidian-parallax-slider__caption">
                     <span>{slide.title}</span>

@@ -8,8 +8,8 @@
     "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
     "core": "MIDSHASUM SPATIAL CORE",
     "environment": "core",
-    "triangles": 21954,
-    "drawCalls": 22,
+    "triangles": 30442,
+    "drawCalls": 138,
     "cameraX": 0.1,
     "cameraY": 0,
     "cameraZ": 9.4
@@ -26,7 +26,7 @@
       "progress": 0,
       "cameraX": 0.294,
       "cameraZ": 9.4,
-      "triangles": 21954
+      "triangles": 30442
     },
     {
       "environment": "research",
@@ -54,7 +54,7 @@
       "progress": 0.98,
       "cameraX": -0.656,
       "cameraZ": 9.813,
-      "triangles": 5026
+      "triangles": 1726
     }
   ],
   "scrollChangedPerspective": true,
@@ -63,7 +63,7 @@
     "height": 741,
     "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
     "environment": "core",
-    "triangles": 8538
+    "triangles": 16666
   },
   "researchTitle": "Investigating systems. Testing assumptions. Building understanding.",
   "errors": []

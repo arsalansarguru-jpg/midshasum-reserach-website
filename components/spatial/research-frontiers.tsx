@@ -1,17 +1,15 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Compass, X } from "lucide-react";
-import { ParallaxSlider, type ParallaxSlide } from "@/components/block/parallax-slider";
-import { FrontierCardVisual } from "@/components/spatial/frontier-card-visual";
+import { FrontierExhibitCardView, FrontierGalleryCanvas } from "@/components/spatial/frontier-exhibits-3d";
 
 export interface ResearchFrontierDomain {
   id: string;
   code: string;
   title: string;
-  image: string;
-  alt: string;
+  subtitle: string;
   summary: string;
   inquiryFocus: string[];
   href: string;
@@ -22,8 +20,7 @@ export const RESEARCH_FRONTIER_DOMAINS: ResearchFrontierDomain[] = [
     id: "artificial-intelligence",
     code: "01",
     title: "Artificial Intelligence",
-    image: "/frontiers/artificial-intelligence.webp",
-    alt: "Abstract neural architecture in dark obsidian glass and champagne gold",
+    subtitle: "Multi-Layer Neural Tensor Architecture",
     summary: "Investigating foundational model behaviour, reasoning architectures, interpretability, and reliability under real-world uncertainty.",
     inquiryFocus: ["Model interpretability", "Reasoning & calibration", "Failure-mode analysis"],
     href: "/research"
@@ -32,8 +29,7 @@ export const RESEARCH_FRONTIER_DOMAINS: ResearchFrontierDomain[] = [
     id: "computational-intelligence",
     code: "02",
     title: "Computational Intelligence",
-    image: "/frontiers/computational-intelligence.webp",
-    alt: "Mathematical manifold and algorithmic lattice in anodized titanium and gold",
+    subtitle: "Non-Convex Optimization Manifold",
     summary: "Exploring optimisation, evolutionary algorithms, and adaptive mathematical frameworks for high-dimensional problem spaces.",
     inquiryFocus: ["Non-convex optimisation", "Adaptive heuristics", "Information geometry"],
     href: "/research"
@@ -42,8 +38,7 @@ export const RESEARCH_FRONTIER_DOMAINS: ResearchFrontierDomain[] = [
     id: "advanced-engineering",
     code: "03",
     title: "Advanced Engineering",
-    image: "/frontiers/advanced-engineering.webp",
-    alt: "Precision-machined scientific instrument cross-section in black titanium and gold",
+    subtitle: "Exploded Axial Mechanical Assembly",
     summary: "Studying resilient system architectures, deterministic software infrastructure, and precision computational tooling.",
     inquiryFocus: ["Fault-tolerant systems", "Deterministic pipelines", "Verification tooling"],
     href: "/technology"
@@ -52,8 +47,7 @@ export const RESEARCH_FRONTIER_DOMAINS: ResearchFrontierDomain[] = [
     id: "quantum-computing",
     code: "04",
     title: "Quantum Computing",
-    image: "/frontiers/quantum-computing.webp",
-    alt: "Minimalist cryogenic quantum processor geometry in obsidian and brushed gold",
+    subtitle: "Cryogenic Dilution Chandelier",
     summary: "Examining theoretical quantum algorithms, error mitigation paradigms, and hybrid classical-quantum computational models.",
     inquiryFocus: ["Hybrid algorithms", "Noise & error analysis", "Simulation bounds"],
     href: "/research"
@@ -62,8 +56,7 @@ export const RESEARCH_FRONTIER_DOMAINS: ResearchFrontierDomain[] = [
     id: "autonomous-systems",
     code: "05",
     title: "Autonomous Systems",
-    image: "/frontiers/autonomous-systems.webp",
-    alt: "Precision kinematic gimbal and sensor array sculpture in matte carbon and gold",
+    subtitle: "3-Axis Stabilized Sensor Gimbal",
     summary: "Analysing closed-loop decision systems, state estimation, and bounded autonomy in dynamic environments.",
     inquiryFocus: ["State estimation", "Control stability", "Safety envelopes"],
     href: "/technology"
@@ -72,8 +65,7 @@ export const RESEARCH_FRONTIER_DOMAINS: ResearchFrontierDomain[] = [
     id: "scientific-computing",
     code: "06",
     title: "Scientific Computing",
-    image: "/frontiers/scientific-computing.webp",
-    alt: "High-density computational wave simulation surface with gold contour isolines",
+    subtitle: "Coupled Molecular & Lattice Simulation",
     summary: "Developing numerical methods, reproducible simulation environments, and high-precision computational experiments.",
     inquiryFocus: ["Numerical stability", "Reproducible runs", "Sensitivity sweeps"],
     href: "/research"
@@ -82,8 +74,7 @@ export const RESEARCH_FRONTIER_DOMAINS: ResearchFrontierDomain[] = [
     id: "emerging-technologies",
     code: "07",
     title: "Emerging Technologies",
-    image: "/frontiers/emerging-technologies.webp",
-    alt: "Experimental photonic crystal lattice in smoked obsidian glass and champagne gold",
+    subtitle: "Photonic Crystal Waveguide Array",
     summary: "Evaluating nascent technological paradigms, hardware-software co-design, and long-horizon institutional implications.",
     inquiryFocus: ["Technology horizon", "First-principles review", "Structural readiness"],
     href: "/technology"
@@ -92,8 +83,7 @@ export const RESEARCH_FRONTIER_DOMAINS: ResearchFrontierDomain[] = [
     id: "complex-systems",
     code: "08",
     title: "Complex Systems",
-    image: "/frontiers/complex-systems.webp",
-    alt: "Non-linear dynamical attractor and phase-space trajectories in gold wireframe",
+    subtitle: "Geodesic Network & Phase Propagation",
     summary: "Mapping emergent behaviour, network contagion, market microstructure, and regime transitions across coupled systems.",
     inquiryFocus: ["Regime detection", "Network dynamics", "Tail-risk structure"],
     href: "/research"
@@ -101,57 +91,68 @@ export const RESEARCH_FRONTIER_DOMAINS: ResearchFrontierDomain[] = [
 ];
 
 export function ResearchFrontiers() {
-  const sliderHostRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
   const [selected, setSelected] = useState<ResearchFrontierDomain>(RESEARCH_FRONTIER_DOMAINS[0]);
+  const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
 
-  function stepSlider(direction: "ArrowLeft" | "ArrowRight") {
-    const viewport = sliderHostRef.current?.querySelector<HTMLElement>(".obsidian-parallax-slider__viewport");
-    if (!viewport) return;
-    viewport.dispatchEvent(new KeyboardEvent("keydown", { key: direction, bubbles: true }));
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReducedMotion(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+
+  function stepScroll(dir: -1 | 1) {
+    const track = trackRef.current;
+    if (!track) return;
+    track.scrollBy({ left: dir * 320, behavior: reducedMotion ? "auto" : "smooth" });
   }
-
-  const slides: ParallaxSlide[] = RESEARCH_FRONTIER_DOMAINS.map((domain) => ({
-    id: domain.id,
-    title: `${domain.code} — ${domain.title}`,
-    image: domain.image,
-    alt: domain.alt,
-    href: `#frontier-${domain.id}`,
-    focus: "50% 50%",
-    renderOverlay: () => <FrontierCardVisual id={domain.id} />
-  }));
 
   return (
     <section
+      ref={sectionRef}
       id="section-frontiers"
       data-spatial-section="frontiers"
       className="relative isolate border-y border-white/10 bg-[#050608] py-20 md:py-28"
     >
-      <div className="container-shell mb-6 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <Compass className="text-[#c9a227]" size={15} aria-hidden="true" />
-          <span className="font-mono text-[10px] uppercase tracking-[.26em] text-[#e1c46b]">
-            Research Frontiers · Proposed Exploration Domains
-          </span>
+      {/* Single Shared WebGL Canvas for all 8 3D Exhibits */}
+      <FrontierGalleryCanvas eventSourceRef={sectionRef} />
+
+      <div className="container-shell mb-8 flex flex-wrap items-end justify-between gap-6">
+        <div>
+          <div className="flex items-center gap-3">
+            <Compass className="text-[#c9a227]" size={15} aria-hidden="true" />
+            <span className="font-mono text-[10px] uppercase tracking-[.26em] text-[#e1c46b]">
+              Exhibition · Proposed Exploration Domains
+            </span>
+          </div>
+          <h2 className="type-section mt-4 text-white">
+            Frontiers of <span className="text-[#d8b84f]">Inquiry.</span>
+          </h2>
         </div>
-        <div className="flex items-center gap-3">
-          <p className="hidden font-mono text-[10px] uppercase tracking-[.2em] text-white/45 sm:block">
-            Drag · Arrow Keys to Explore
+
+        <div className="flex items-center gap-4">
+          <p className="hidden max-w-[260px] text-right font-mono text-[10px] uppercase leading-relaxed tracking-[.16em] text-white/45 sm:block">
+            Proposed visual categories of inquiry. Hover exhibits to articulate.
           </p>
           <div className="flex items-center gap-1.5">
             <button
               type="button"
-              onClick={() => stepSlider("ArrowLeft")}
+              onClick={() => stepScroll(-1)}
               aria-label="Previous research frontier"
-              className="glass-panel p-2 text-white/70 transition-colors hover:!border-[#c9a227] hover:text-[#e1c46b]"
+              className="glass-surface glass-interactive rounded-lg p-2.5 text-white/75 hover:text-[#e1c46b]"
             >
               <ArrowLeft size={14} aria-hidden="true" />
             </button>
             <button
               type="button"
-              onClick={() => stepSlider("ArrowRight")}
+              onClick={() => stepScroll(1)}
               aria-label="Next research frontier"
-              className="glass-panel p-2 text-white/70 transition-colors hover:!border-[#c9a227] hover:text-[#e1c46b]"
+              className="glass-surface glass-interactive rounded-lg p-2.5 text-white/75 hover:text-[#e1c46b]"
             >
               <ArrowRight size={14} aria-hidden="true" />
             </button>
@@ -159,55 +160,70 @@ export function ResearchFrontiers() {
         </div>
       </div>
 
-      {/* ObsidianUI Parallax Slider */}
+      {/* Horizontal 3D Exhibition Track */}
       <div
-        ref={sliderHostRef}
-        className="relative"
-        style={
-          {
-            "--obsidian-parallax-foreground": "#f5f5f5",
-            "--obsidian-parallax-background": "transparent",
-            "--obsidian-parallax-slide-width": "clamp(230px, 24vw, 330px)",
-            "--obsidian-parallax-slide-height": "clamp(340px, 42vh, 460px)",
-            "--obsidian-parallax-gap": "24px",
-            "--obsidian-parallax-radius": "2px",
-            "--obsidian-parallax-fade": "clamp(2rem, 6vw, 7rem)"
-          } as React.CSSProperties
-        }
-        onClick={(e) => {
-          const anchor = (e.target as HTMLElement).closest<HTMLAnchorElement>("a.obsidian-parallax-slider__link");
-          if (!anchor) return;
-          const hash = anchor.getAttribute("href");
-          if (hash?.startsWith("#frontier-")) {
-            e.preventDefault();
-            const id = hash.replace("#frontier-", "");
-            const found = RESEARCH_FRONTIER_DOMAINS.find((d) => d.id === id);
-            if (found) {
-              setSelected(found);
-              setDrawerOpen(true);
-            }
-          }
+        ref={trackRef}
+        tabIndex={0}
+        aria-label="MidShaSum Research Frontiers 3D Exhibition"
+        onKeyDown={(e) => {
+          if (e.key === "ArrowLeft") stepScroll(-1);
+          if (e.key === "ArrowRight") stepScroll(1);
         }}
+        className="container-shell flex snap-x snap-mandatory gap-6 overflow-x-auto pb-4 outline-none [scrollbar-width:thin]"
       >
-        <ParallaxSlider
-          slides={slides}
-          orientation="portrait"
-          eyebrow="Exhibition · Proposed Domains"
-          title={
-            <span className="type-section text-white">
-              Frontiers of <span className="text-[#d8b84f]">Inquiry.</span>
-            </span>
-          }
-          description="Proposed visual categories of inquiry. Not claims of established active programmes."
-          parallax={0.22}
-          zoom={1.12}
-          scrollOnWheel={false}
-          label="MidShaSum Research Frontiers"
-        />
+        {RESEARCH_FRONTIER_DOMAINS.map((domain) => {
+          const isSelected = selected.id === domain.id;
+          const isHovered = hoveredId === domain.id;
+          return (
+            <button
+              key={domain.id}
+              type="button"
+              onMouseEnter={() => setHoveredId(domain.id)}
+              onMouseLeave={() => setHoveredId(null)}
+              onClick={() => {
+                setSelected(domain);
+                setDrawerOpen(true);
+              }}
+              className={`group relative flex w-[clamp(240px,24vw,310px)] shrink-0 snap-start flex-col overflow-hidden rounded-xl border text-left transition-all duration-300 ${
+                isSelected
+                  ? "border-[#c9a227]/60 bg-[#0b1018]"
+                  : "border-white/12 bg-[#070a10] hover:border-[#c9a227]/40"
+              }`}
+            >
+              <div className="relative h-[clamp(300px,38vh,400px)] w-full overflow-hidden bg-[#06090f]">
+                <FrontierExhibitCardView
+                  id={domain.id}
+                  hovered={isHovered || isSelected}
+                  reducedMotion={reducedMotion}
+                />
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#06090f] to-transparent" />
+                <span className="pointer-events-none absolute left-4 top-4 font-mono text-[10px] tracking-[0.2em] text-[#e1c46b]/80">
+                  {domain.code}
+                </span>
+              </div>
+
+              <div className="flex w-full items-center justify-between gap-3 border-t border-white/10 px-4 py-3.5">
+                <div className="min-w-0">
+                  <div className="truncate font-mono text-[11px] uppercase tracking-[0.14em] text-[#F2F0E9]">
+                    {domain.title}
+                  </div>
+                  <div className="mt-0.5 truncate font-mono text-[9px] tracking-[0.12em] text-white/45">
+                    {domain.subtitle}
+                  </div>
+                </div>
+                <ArrowUpRight
+                  size={14}
+                  aria-hidden="true"
+                  className="shrink-0 text-white/40 transition-colors group-hover:text-[#e1c46b]"
+                />
+              </div>
+            </button>
+          );
+        })}
       </div>
 
       {/* Domain Selector & Active Dossier Bar */}
-      <div className="container-shell mt-8">
+      <div className="container-shell mt-6">
         <div className="flex flex-wrap gap-2 border-t border-white/10 pt-6">
           {RESEARCH_FRONTIER_DOMAINS.map((domain) => {
             const active = selected.id === domain.id;
@@ -219,10 +235,10 @@ export function ResearchFrontiers() {
                   setSelected(domain);
                   setDrawerOpen(true);
                 }}
-                className={`px-3.5 py-2 font-mono text-[10px] uppercase tracking-[.16em] transition-colors ${
+                className={`rounded-lg px-3.5 py-2 font-mono text-[10px] uppercase tracking-[.16em] transition-colors ${
                   active
-                    ? "glass-card-gold text-[#e1c46b]"
-                    : "glass-panel text-white/55 hover:!border-white/25 hover:text-white"
+                    ? "border border-[#C9A227]/60 bg-[#C9A227]/15 text-[#e1c46b]"
+                    : "glass-surface glass-interactive text-white/60 hover:text-white"
                 }`}
               >
                 {domain.code} · {domain.title}
@@ -232,11 +248,11 @@ export function ResearchFrontiers() {
         </div>
 
         {/* Active Frontier Dossier */}
-        <div className="glass-card-elevated mt-6 grid gap-8 p-6 md:grid-cols-[1.4fr_1fr] md:items-center md:p-8">
+        <div className="glass-elevated mt-6 grid gap-8 rounded-2xl p-6 md:grid-cols-[1.4fr_1fr] md:items-center md:p-8">
           <div>
             <div className="flex items-center justify-between gap-4">
               <span className="font-mono text-[10px] uppercase tracking-[.22em] text-[#c9a227]">
-                Domain {selected.code} · Proposed Category
+                Domain {selected.code} · {selected.subtitle}
               </span>
               {drawerOpen && (
                 <button
@@ -249,19 +265,15 @@ export function ResearchFrontiers() {
                 </button>
               )}
             </div>
-            <h3 className="type-card mt-3 text-white">
-              {selected.title}
-            </h3>
-            <p className="type-body-sm mt-3 max-w-2xl text-white/60">
-              {selected.summary}
-            </p>
+            <h3 className="type-card mt-3 text-white">{selected.title}</h3>
+            <p className="type-body-sm mt-3 max-w-2xl text-white/65">{selected.summary}</p>
           </div>
           <div className="flex flex-col justify-between gap-5 border-t border-white/10 pt-5 md:border-l md:border-t-0 md:pl-8 md:pt-0">
             <div>
-              <p className="font-mono text-[9px] uppercase tracking-[.2em] text-white/40">
+              <p className="font-mono text-[9px] uppercase tracking-[.2em] text-white/45">
                 Areas of conceptual inquiry
               </p>
-              <ul className="mt-3 space-y-1.5 text-xs text-white/70">
+              <ul className="mt-3 space-y-1.5 text-xs text-white/75">
                 {selected.inquiryFocus.map((item) => (
                   <li key={item} className="flex items-center gap-2.5">
                     <span className="h-1 w-1 bg-[#c9a227]" aria-hidden="true" />

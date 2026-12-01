@@ -9,7 +9,7 @@ import {
   Lightformer
 } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { IntelligenceFieldTerrain } from "@/components/spatial/intelligence-field-shader";
 
@@ -107,237 +107,280 @@ function PrecisionRod({
 // Asymmetrical, monumental precision-engineered architectural sculpture.
 // Layered black titanium cantilevered planes, brushed champagne-gold calibration
 // ribs, recessed optical aperture, and an articulated inner polyhedral core.
-// Returned to in Chapter 05 (outlook) from a monumental low-angle perspective.
+// ─── ENVIRONMENT 1: ENGINEERED COMPUTATIONAL INTELLIGENCE CORE ───────────────
+// Precision multi-tier computational & optical interferometer assembly with
+// interactive axial structural reveal, articulated processor rings, glass core,
+// and ascending optical data-packet waveguides.
 
-function createAsymmetricSpineShape(s: number) {
-  const shape = new THREE.Shape();
-  shape.moveTo(-0.92 * s, -1.78 * s);
-  shape.lineTo(-1.18 * s, -0.52 * s);
-  shape.lineTo(-0.88 * s, 0.86 * s);
-  shape.lineTo(-0.34 * s, 1.82 * s);
-  shape.lineTo(0.28 * s, 1.82 * s);
-  shape.lineTo(0.64 * s, 1.12 * s);
-  shape.lineTo(0.52 * s, -0.18 * s);
-  shape.lineTo(0.84 * s, -1.78 * s);
-  shape.closePath();
-  return shape;
-}
-
-function createCantileverWingShape(s: number) {
-  const shape = new THREE.Shape();
-  shape.moveTo(0.18 * s, -1.42 * s);
-  shape.lineTo(0.18 * s, 0.22 * s);
-  shape.lineTo(0.68 * s, 1.38 * s);
-  shape.lineTo(1.34 * s, 1.14 * s);
-  shape.lineTo(1.42 * s, -0.48 * s);
-  shape.lineTo(0.96 * s, -1.42 * s);
-  shape.closePath();
-  return shape;
-}
-
-function MidShaSumResearchCore({
+function EngineeredIntelligenceCore({
   reducedMotion,
-  monumental = false,
 }: {
   reducedMotion: boolean;
-  monumental?: boolean;
 }) {
   const root = useRef<THREE.Group>(null);
-  const innerCore = useRef<THREE.Mesh>(null);
+  const upperCollar = useRef<THREE.Group>(null);
+  const lowerCollar = useRef<THREE.Group>(null);
+  const bladeRingA = useRef<THREE.Group>(null);
+  const bladeRingB = useRef<THREE.Group>(null);
+  const innerSpindle = useRef<THREE.Mesh>(null);
+  const pulsesRef = useRef<Array<THREE.Mesh | null>>([]);
   const [hovered, setHovered] = useState(false);
 
-  const spineGeo = useMemo(() => {
-    const geo = new THREE.ExtrudeGeometry(createAsymmetricSpineShape(1.0), {
-      depth: 0.48,
-      bevelEnabled: true,
-      bevelSegments: 6,
-      bevelSize: 0.05,
-      bevelThickness: 0.045,
-      curveSegments: 4,
-    });
-    geo.translate(0, 0, -0.24);
-    return geo;
-  }, []);
-
-  const wingGeo = useMemo(() => {
-    const geo = new THREE.ExtrudeGeometry(createCantileverWingShape(0.94), {
-      depth: 0.28,
-      bevelEnabled: true,
-      bevelSegments: 5,
-      bevelSize: 0.04,
-      bevelThickness: 0.035,
-      curveSegments: 3,
-    });
-    geo.translate(0, 0, -0.14);
-    return geo;
-  }, []);
-
-  const shieldGeo = useMemo(() => {
-    const geo = new THREE.ExtrudeGeometry(createAsymmetricSpineShape(0.68), {
-      depth: 0.12,
-      bevelEnabled: true,
-      bevelSegments: 4,
-      bevelSize: 0.03,
-      bevelThickness: 0.025,
-    });
-    geo.translate(0, 0, -0.06);
-    return geo;
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      spineGeo.dispose();
-      wingGeo.dispose();
-      shieldGeo.dispose();
-    };
-  }, [spineGeo, wingGeo, shieldGeo]);
-
-  const meridianArcs = useMemo(
-    () => [
-      new THREE.CatmullRomCurve3([
-        new THREE.Vector3(-0.56, -1.66, 0.34),
-        new THREE.Vector3(-0.62, -0.24, 0.38),
-        new THREE.Vector3(-0.38, 0.96, 0.36),
-        new THREE.Vector3(-0.12, 1.72, 0.32),
-      ]),
-      new THREE.CatmullRomCurve3([
-        new THREE.Vector3(0.32, -1.32, 0.42),
-        new THREE.Vector3(0.68, 0.08, 0.46),
-        new THREE.Vector3(1.02, 1.08, 0.42),
-      ]),
-    ],
-    []
-  );
-
-  const fasteners = useMemo(
+  const pylonAngles = useMemo(() => [0, Math.PI / 2, Math.PI, (Math.PI * 3) / 2], []);
+  const finAngles = useMemo(() => Array.from({ length: 16 }, (_, i) => (i / 16) * Math.PI * 2), []);
+  const bladeAngles = useMemo(() => Array.from({ length: 12 }, (_, i) => (i / 12) * Math.PI * 2), []);
+  const pulseConfigs = useMemo(
     () =>
-      [
-        [-0.78, -1.56, 0.3],
-        [-1.02, -0.48, 0.3],
-        [-0.74, 0.8, 0.3],
-        [-0.24, 1.66, 0.3],
-        [0.98, 1.0, 0.42],
-        [1.16, -0.42, 0.42],
-      ] as [number, number, number][],
+      Array.from({ length: 8 }, (_, i) => ({
+        angle: (i / 4) * Math.PI * 0.5 + (i >= 4 ? Math.PI / 4 : 0),
+        radius: i < 4 ? 0.54 : 0.36,
+        speed: i < 4 ? 0.42 : -0.36,
+        offset: i * 0.25,
+      })),
     []
   );
 
-  useFrame((_, delta) => {
+  useFrame((state, delta) => {
+    const dt = Math.min(delta, 0.05);
+    const t = state.clock.getElapsedTime();
+
     if (root.current && !reducedMotion) {
-      const baseRotY = monumental ? 0.24 : -0.14;
-      root.current.rotation.y = baseRotY + Math.sin(performance.now() * 0.0001) * 0.035;
-      root.current.rotation.x = (monumental ? -0.05 : 0.03) + Math.sin(performance.now() * 0.00007 + 1.2) * 0.012;
+      root.current.rotation.y = -0.22 + Math.sin(t * 0.22) * 0.08;
+      root.current.rotation.x = 0.14 + Math.cos(t * 0.17) * 0.025;
     }
-    if (innerCore.current) {
-      if (!reducedMotion) innerCore.current.rotation.y += delta * 0.14;
-      const target = hovered ? 1.16 : 1.0;
-      innerCore.current.scale.lerp(new THREE.Vector3(target, target, target), 1 - Math.exp(-delta * 6));
+
+    // Interactive axial structural reveal on hover/click
+    const targetReveal = hovered ? 0.42 : 0.0;
+    if (upperCollar.current) {
+      upperCollar.current.position.y = THREE.MathUtils.damp(
+        upperCollar.current.position.y,
+        0.78 + targetReveal,
+        5,
+        dt
+      );
+    }
+    if (lowerCollar.current) {
+      lowerCollar.current.position.y = THREE.MathUtils.damp(
+        lowerCollar.current.position.y,
+        -0.78 - targetReveal,
+        5,
+        dt
+      );
+    }
+
+    // Counter-rotating internal processor rings
+    if (!reducedMotion) {
+      if (bladeRingA.current) bladeRingA.current.rotation.y += dt * (hovered ? 0.45 : 0.18);
+      if (bladeRingB.current) bladeRingB.current.rotation.y -= dt * (hovered ? 0.38 : 0.14);
+      if (innerSpindle.current) {
+        innerSpindle.current.rotation.y += dt * 0.32;
+        innerSpindle.current.rotation.z = Math.sin(t * 0.7) * 0.08;
+      }
+
+      // Travelling golden optical data pulses along vertical waveguides
+      pulsesRef.current.forEach((mesh, idx) => {
+        if (!mesh) return;
+        const cfg = pulseConfigs[idx];
+        const yNorm = ((t * cfg.speed + cfg.offset) % 1 + 1) % 1;
+        mesh.position.y = -1.15 + yNorm * 2.3;
+        mesh.position.x = Math.cos(cfg.angle) * cfg.radius;
+        mesh.position.z = Math.sin(cfg.angle) * cfg.radius;
+      });
     }
   });
 
   return (
-    <group ref={root} rotation={[monumental ? -0.05 : 0.03, monumental ? 0.24 : -0.14, -0.015]}>
-      {/* Primary asymmetrical black-titanium spine */}
-      <mesh geometry={spineGeo} position={[-0.18, 0, -0.06]} castShadow receiveShadow>
-        <meshPhysicalMaterial {...MAT.blackTitanium} />
-      </mesh>
-
-      {/* Offset cantilevered titanium wing */}
-      <mesh geometry={wingGeo} position={[0.04, 0.08, 0.24]} rotation={[0, -0.08, 0]} castShadow receiveShadow>
-        <meshPhysicalMaterial {...MAT.darkTitanium} />
-      </mesh>
-
-      {/* Recessed obsidian architectural shield */}
-      <mesh geometry={shieldGeo} position={[-0.22, -0.04, 0.24]}>
-        <meshPhysicalMaterial
-          color="#10161c"
-          metalness={0.98}
-          roughness={0.09}
-          clearcoat={1.0}
-          clearcoatRoughness={0.06}
-          envMapIntensity={2.1}
-        />
-      </mesh>
-
-      {/* Brushed champagne-gold meridian inlays */}
-      {meridianArcs.map((curve, i) => (
-        <mesh key={i}>
-          <tubeGeometry args={[curve, 64, i === 0 ? 0.014 : 0.011, 8, false]} />
-          <meshPhysicalMaterial {...MAT.champagneGold} />
-        </mesh>
-      ))}
-
-      {/* Precision-machined horizontal calibration ribs */}
-      {[-0.86, 0.14, 0.94].map((y, i) => (
-        <group key={y} position={[-0.12 + i * 0.12, y, 0.32]}>
-          <mesh>
-            <boxGeometry args={[1.55 - i * 0.26, 0.042, 0.065]} />
-            <meshPhysicalMaterial {...MAT.darkTitanium} />
+    <group
+      ref={root}
+      rotation={[0.14, -0.22, 0]}
+      onPointerOver={(e) => {
+        e.stopPropagation();
+        setHovered(true);
+      }}
+      onPointerOut={() => setHovered(false)}
+      onClick={(e) => {
+        e.stopPropagation();
+        setHovered((v) => !v);
+      }}
+    >
+      {/* 4 Precision Titanium Structural Pylons & Optical Waveguide Buses */}
+      {pylonAngles.map((ang, i) => (
+        <group key={i} rotation={[0, ang, 0]}>
+          <mesh position={[1.08, 0, 0]} castShadow receiveShadow>
+            <boxGeometry args={[0.12, 2.75, 0.22]} />
+            <meshPhysicalMaterial {...MAT.blackTitanium} />
           </mesh>
-          <mesh position={[0, 0, 0.036]}>
-            <boxGeometry args={[1.38 - i * 0.24, 0.012, 0.012]} />
-            <meshPhysicalMaterial {...MAT.brushedChampagne} />
+          <mesh position={[0.98, 0, 0]}>
+            <cylinderGeometry args={[0.016, 0.016, 2.52, 10]} />
+            <meshPhysicalMaterial {...MAT.champagneGold} />
           </mesh>
         </group>
       ))}
 
-      {/* Machined fasteners */}
-      <Instances limit={fasteners.length}>
-        <cylinderGeometry args={[0.026, 0.026, 0.04, 8]} />
-        <meshPhysicalMaterial {...MAT.champagneGold} />
-        {fasteners.map(([x, y, z], i) => (
-          <Instance key={i} position={[x, y, z]} rotation={[Math.PI / 2, 0, 0]} />
-        ))}
-      </Instances>
+      {/* Central Translucent Architectural Glass Resonator Chamber */}
+      <mesh>
+        <cylinderGeometry args={[0.66, 0.66, 2.15, 36, 1, true]} />
+        <meshPhysicalMaterial
+          color="#d4e0ea"
+          metalness={0.05}
+          roughness={0.08}
+          transmission={0.72}
+          transparent
+          opacity={0.42}
+          ior={1.48}
+          thickness={0.45}
+          envMapIntensity={1.8}
+          side={THREE.DoubleSide}
+        />
+      </mesh>
 
-      {/* Recessed optical aperture & articulated inner core */}
-      <group position={[0.16, 0.06, 0.5]}>
-        <mesh
-          ref={innerCore}
-          onPointerOver={(e) => {
-            e.stopPropagation();
-            setHovered(true);
-          }}
-          onPointerOut={() => setHovered(false)}
-          onClick={(e) => {
-            e.stopPropagation();
-            setHovered((v) => !v);
-          }}
-        >
-          <octahedronGeometry args={[0.27, 0]} />
-          <meshPhysicalMaterial
-            color={hovered ? "#e1c46b" : "#c9a227"}
-            metalness={0.9}
-            roughness={0.14}
-            clearcoat={1.0}
-            clearcoatRoughness={0.08}
-            emissive={hovered ? "#5c3808" : "#2d1a04"}
-            emissiveIntensity={hovered ? 0.35 : 0.12}
-            envMapIntensity={2.3}
-          />
+      {/* Internal Brushed-Gold Optical Interferometer Spindle */}
+      <mesh ref={innerSpindle}>
+        <cylinderGeometry args={[0.14, 0.14, 1.95, 16]} />
+        <meshPhysicalMaterial
+          color={hovered ? "#e6ca72" : "#c9a227"}
+          metalness={0.94}
+          roughness={0.14}
+          clearcoat={0.9}
+          emissive="#4a2e05"
+          emissiveIntensity={hovered ? 0.45 : 0.18}
+          envMapIntensity={2.0}
+        />
+      </mesh>
+
+      {/* Internal Articulated Processor Blade Rings */}
+      <group ref={bladeRingA} position={[0, 0.24, 0]}>
+        <mesh rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[0.78, 0.022, 10, 48]} />
+          <meshPhysicalMaterial {...MAT.darkTitanium} />
         </mesh>
-        <mesh rotation={[0.18, -0.22, Math.PI / 6]}>
-          <torusGeometry args={[0.42, 0.016, 8, 64]} />
+        {bladeAngles.map((ang, i) => (
+          <mesh key={i} position={[Math.cos(ang) * 0.56, 0, Math.sin(ang) * 0.56]} rotation={[0, -ang, 0]}>
+            <boxGeometry args={[0.36, 0.04, 0.016]} />
+            <meshPhysicalMaterial {...(i % 3 === 0 ? MAT.champagneGold : MAT.darkTitanium)} />
+          </mesh>
+        ))}
+      </group>
+
+      <group ref={bladeRingB} position={[0, -0.24, 0]}>
+        <mesh rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[0.78, 0.022, 10, 48]} />
           <meshPhysicalMaterial {...MAT.champagneGold} />
         </mesh>
-        <mesh rotation={[-0.24, 0.28, 0]}>
-          <torusGeometry args={[0.54, 0.009, 6, 64]} />
-          <meshPhysicalMaterial {...MAT.steelBlue} />
+        {bladeAngles.map((ang, i) => (
+          <mesh key={i} position={[Math.cos(ang) * 0.56, 0, Math.sin(ang) * 0.56]} rotation={[0, -ang, 0]}>
+            <boxGeometry args={[0.34, 0.036, 0.014]} />
+            <meshPhysicalMaterial {...(i % 4 === 0 ? MAT.brushedChampagne : MAT.steelBlue)} />
+          </mesh>
+        ))}
+      </group>
+
+      {/* Ascending Golden Optical Data Pulses */}
+      {pulseConfigs.map((_, idx) => (
+        <mesh
+          key={idx}
+          ref={(n) => {
+            pulsesRef.current[idx] = n;
+          }}
+        >
+          <sphereGeometry args={[0.028, 10, 10]} />
+          <meshPhysicalMaterial
+            color="#e1c46b"
+            emissive="#c9a227"
+            emissiveIntensity={1.1}
+            metalness={0.4}
+            roughness={0.2}
+          />
+        </mesh>
+      ))}
+
+      {/* Upper Articulated Housing Collar (Separates on Hover/Click) */}
+      <group ref={upperCollar} position={[0, 0.78, 0]}>
+        <mesh castShadow>
+          <cylinderGeometry args={[1.02, 1.12, 0.24, 32]} />
+          <meshPhysicalMaterial {...MAT.blackTitanium} />
+        </mesh>
+        <mesh position={[0, 0.14, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[0.96, 0.018, 8, 48]} />
+          <meshPhysicalMaterial {...MAT.champagneGold} />
         </mesh>
       </group>
 
-      {/* Stepped architectural plinth */}
-      <mesh position={[0.06, -1.86, 0.04]} castShadow receiveShadow>
-        <boxGeometry args={[2.7, 0.075, 0.84]} />
-        <meshPhysicalMaterial {...MAT.blackTitanium} />
-      </mesh>
-      <mesh position={[0.06, -1.79, 0.04]}>
-        <boxGeometry args={[2.35, 0.014, 0.62]} />
+      {/* Lower Articulated Housing Collar (Separates on Hover/Click) */}
+      <group ref={lowerCollar} position={[0, -0.78, 0]}>
+        <mesh castShadow>
+          <cylinderGeometry args={[1.12, 1.02, 0.24, 32]} />
+          <meshPhysicalMaterial {...MAT.blackTitanium} />
+        </mesh>
+        <mesh position={[0, -0.14, 0]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[0.96, 0.018, 8, 48]} />
+          <meshPhysicalMaterial {...MAT.champagneGold} />
+        </mesh>
+      </group>
+
+      {/* Stepped Circular Precision Datum Base + 16 Radial Fins */}
+      <group position={[0, -1.52, 0]}>
+        <mesh receiveShadow>
+          <cylinderGeometry args={[1.48, 1.62, 0.12, 48]} />
+          <meshPhysicalMaterial {...MAT.blackTitanium} />
+        </mesh>
+        <mesh position={[0, 0.07, 0]}>
+          <cylinderGeometry args={[1.28, 1.34, 0.02, 48]} />
+          <meshPhysicalMaterial {...MAT.champagneGold} />
+        </mesh>
+        {finAngles.map((ang, i) => (
+          <mesh key={i} position={[Math.cos(ang) * 1.38, 0.1, Math.sin(ang) * 1.38]} rotation={[0, -ang, 0]}>
+            <boxGeometry args={[0.18, 0.06, 0.025]} />
+            <meshPhysicalMaterial {...MAT.darkTitanium} />
+          </mesh>
+        ))}
+      </group>
+    </group>
+  );
+}
+
+// ─── ENVIRONMENT 5: INSTITUTIONAL MONUMENT ───────────────────────────────────
+// Minimalist architectural colonnade & horizon ring for Chapter 05 (outlook).
+
+function InstitutionalMonument({ reducedMotion }: { reducedMotion: boolean }) {
+  const root = useRef<THREE.Group>(null);
+  const ringRef = useRef<THREE.Mesh>(null);
+
+  useFrame((state, delta) => {
+    const t = state.clock.getElapsedTime();
+    if (root.current && !reducedMotion) {
+      root.current.rotation.y = 0.28 + Math.sin(t * 0.18) * 0.05;
+    }
+    if (ringRef.current && !reducedMotion) {
+      ringRef.current.rotation.z += delta * 0.12;
+    }
+  });
+
+  return (
+    <group ref={root} rotation={[0.06, 0.28, 0]}>
+      {[
+        { x: -0.95, h: 2.9, z: -0.15 },
+        { x: 0, h: 3.55, z: 0.12 },
+        { x: 0.95, h: 2.55, z: -0.15 },
+      ].map((col, idx) => (
+        <group key={idx} position={[col.x, (col.h - 3.2) * 0.5, col.z]}>
+          <mesh castShadow receiveShadow>
+            <boxGeometry args={[0.52, col.h, 0.36]} />
+            <meshPhysicalMaterial {...(idx === 1 ? MAT.blackTitanium : MAT.darkTitanium)} />
+          </mesh>
+          <mesh position={[0, col.h * 0.5 + 0.01, 0]}>
+            <boxGeometry args={[0.54, 0.025, 0.38]} />
+            <meshPhysicalMaterial {...MAT.champagneGold} />
+          </mesh>
+        </group>
+      ))}
+      <mesh ref={ringRef} position={[0, 0.15, 0.28]} rotation={[0.35, 0.15, 0]}>
+        <torusGeometry args={[1.42, 0.018, 10, 64]} />
         <meshPhysicalMaterial {...MAT.champagneGold} />
       </mesh>
-      <mesh position={[0.06, -1.97, 0.04]}>
-        <boxGeometry args={[3.15, 0.04, 1.18]} />
-        <meshPhysicalMaterial color="#0c1014" metalness={0.95} roughness={0.24} clearcoat={0.9} />
+      <mesh position={[0, -1.68, 0]} receiveShadow>
+        <boxGeometry args={[3.2, 0.1, 1.35]} />
+        <meshPhysicalMaterial {...MAT.blackTitanium} />
       </mesh>
     </group>
   );
@@ -832,9 +875,9 @@ function SpatialComposition({
         pointerRef={pointerRef}
       />
 
-      {/* Chapter 01 — Institutional Core */}
+      {/* Chapter 01 — Engineered Computational Intelligence Core */}
       <group ref={(n) => { groups.current[0] = n; }}>
-        <MidShaSumResearchCore reducedMotion={reducedMotion ?? false} />
+        <EngineeredIntelligenceCore reducedMotion={reducedMotion ?? false} />
       </group>
       {/* Chapter 02 — Research Dimensions */}
       <group ref={(n) => { groups.current[1] = n; }}>
@@ -848,9 +891,9 @@ function SpatialComposition({
       <group ref={(n) => { groups.current[3] = n; }}>
         <IntelligenceArchitecture reducedMotion={reducedMotion ?? false} />
       </group>
-      {/* Chapter 05 — Institutional Outlook (Monumental return to Core) */}
+      {/* Chapter 05 — Institutional Outlook (Monumental Architectural Colonnade) */}
       <group ref={(n) => { groups.current[4] = n; }}>
-        <MidShaSumResearchCore reducedMotion={reducedMotion ?? false} monumental />
+        <InstitutionalMonument reducedMotion={reducedMotion ?? false} />
       </group>
 
       <ContactShadows

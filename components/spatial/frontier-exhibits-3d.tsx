@@ -84,9 +84,9 @@ function GimbalExhibit({ hovered, reduced }: ExhibitProps) {
       <mesh rotation={[Math.PI/2,0,0]}><torusGeometry args={[.73,.035,12,64]} /><meshStandardMaterial {...M.gold} /></mesh>
       <group ref={pitch}>
         <mesh rotation={[Math.PI/2,0,0]}><torusGeometry args={[.57,.065,16,64]} /><meshStandardMaterial {...M.darkSteel} /></mesh>
-        <mesh position={[0,0,.02]}><cylinderGeometry args={[.42,.42,.62,48]} rotation={[Math.PI/2,0,0]} /><meshStandardMaterial {...M.graphite} /></mesh>
-        <mesh position={[0,0,.38]}><cylinderGeometry args={[.34,.42,.2,48]} rotation={[Math.PI/2,0,0]} /><meshStandardMaterial {...M.titanium} /></mesh>
-        <mesh position={[0,0,.51]}><cylinderGeometry args={[.25,.25,.045,48]} rotation={[Math.PI/2,0,0]} /><meshStandardMaterial {...M.lens} /></mesh>
+        <mesh position={[0,0,.02]} rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[.42,.42,.62,48]} /><meshStandardMaterial {...M.graphite} /></mesh>
+        <mesh position={[0,0,.38]} rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[.34,.42,.2,48]} /><meshStandardMaterial {...M.titanium} /></mesh>
+        <mesh position={[0,0,.51]} rotation={[Math.PI/2,0,0]}><cylinderGeometry args={[.25,.25,.045,48]} /><meshStandardMaterial {...M.lens} /></mesh>
         <mesh position={[0,0,.54]}><circleGeometry args={[.17,48]} /><meshBasicMaterial color="#152a38" /></mesh>
         <mesh position={[0,0,.565]}><circleGeometry args={[.055,32]} /><meshBasicMaterial color="#9cb6c6" /></mesh>
         {Array.from({length:8},(_,i)=>{const a=i*Math.PI/4;return <Fastener key={i} position={[Math.cos(a)*.29,Math.sin(a)*.29,.56]} radius={.018}/>;})}

@@ -795,7 +795,14 @@ function SpatialComposition({
       const sc = compact ? mobileScales[i] : desktopScales[i];
       g.scale.setScalar(0.001 + env * sc);
       const [x, y, z] = compact ? mobilePos[i] : desktopPos[i];
-      g.position.set(x, y, z);
+      const pointerX = reduced ? 0 : pointerRef.current.x;
+      const pointerY = reduced ? 0 : pointerRef.current.y;
+      const parallaxDepth = 1 + i * 0.1;
+      g.position.set(
+        x + pointerX * (compact ? 0.035 : 0.09) * parallaxDepth,
+        y - pointerY * (compact ? 0.025 : 0.06) * parallaxDepth,
+        z
+      );
       g.visible = env > 0.012;
     });
 
@@ -815,8 +822,8 @@ function SpatialComposition({
     ] as const;
 
     const v = (compact ? mobileViews : desktopViews)[envIdx];
-    const pxInfluence = compact ? 0.09 : 0.22;
-    const pyInfluence = compact ? 0.06 : 0.14;
+    const pxInfluence = compact ? 0.14 : 0.32;
+    const pyInfluence = compact ? 0.10 : 0.20;
     targetCamera.set(
       v.cam[0] + (reduced ? 0 : state.pointer.x * pxInfluence),
       v.cam[1] + (reduced ? 0 : -state.pointer.y * pyInfluence),

@@ -117,12 +117,12 @@ export function ResearchFrontiers() {
       ref={sectionRef}
       id="section-frontiers"
       data-spatial-section="frontiers"
-      className="relative isolate border-y border-white/10 bg-[#050608] py-20 md:py-28"
+      className="relative isolate overflow-hidden border-y border-white/10 bg-[#07090d] py-24 md:py-32"
     >
       {/* Single Shared WebGL Canvas for all 8 3D Exhibits */}
       <FrontierGalleryCanvas eventSourceRef={sectionRef} />
 
-      <div className="container-shell mb-8 flex flex-wrap items-end justify-between gap-6">
+      <div className="container-shell precision-section-heading mb-12">
         <div>
           <div className="flex items-center gap-3">
             <Compass className="text-[#c9a227]" size={15} aria-hidden="true" />
@@ -130,7 +130,7 @@ export function ResearchFrontiers() {
               Exhibition · Proposed Exploration Domains
             </span>
           </div>
-          <h2 className="type-section mt-4 text-white">
+          <h2 className="type-section mt-5 text-white">
             Frontiers of <span className="text-[#d8b84f]">Inquiry.</span>
           </h2>
         </div>
@@ -169,7 +169,7 @@ export function ResearchFrontiers() {
           if (e.key === "ArrowLeft") stepScroll(-1);
           if (e.key === "ArrowRight") stepScroll(1);
         }}
-        className="container-shell flex snap-x snap-mandatory gap-6 overflow-x-auto pb-4 outline-none [scrollbar-width:thin]"
+        className="container-shell frontier-track flex snap-x snap-mandatory gap-5 overflow-x-auto pb-5 outline-none"
       >
         {RESEARCH_FRONTIER_DOMAINS.map((domain) => {
           const isSelected = selected.id === domain.id;
@@ -184,13 +184,13 @@ export function ResearchFrontiers() {
                 setSelected(domain);
                 setDrawerOpen(true);
               }}
-              className={`group relative flex w-[clamp(240px,24vw,310px)] shrink-0 snap-start flex-col overflow-hidden rounded-xl border text-left transition-all duration-300 ${
+              className={`precision-card group relative flex w-[clamp(250px,23vw,300px)] shrink-0 snap-start flex-col overflow-hidden rounded-sm border text-left transition-all duration-500 ${
                 isSelected
                   ? "border-[#c9a227]/60 bg-[#0b1018]"
                   : "border-white/12 bg-[#070a10] hover:border-[#c9a227]/40"
               }`}
             >
-              <div className="relative h-[clamp(300px,38vh,400px)] w-full overflow-hidden bg-[#06090f]">
+              <div className="precision-parallax relative h-[clamp(280px,36vh,370px)] w-full overflow-hidden bg-[#06090f]" data-parallax="-14">
                 <FrontierExhibitCardView
                   id={domain.id}
                   hovered={isHovered || isSelected}
@@ -248,7 +248,7 @@ export function ResearchFrontiers() {
         </div>
 
         {/* Active Frontier Dossier */}
-        <div className="glass-elevated mt-6 grid gap-8 rounded-2xl p-6 md:grid-cols-[1.4fr_1fr] md:items-center md:p-8">
+        <div className="glass-elevated precision-card mt-8 grid gap-8 rounded-sm p-7 md:grid-cols-[1.4fr_1fr] md:items-center md:p-9">
           <div>
             <div className="flex items-center justify-between gap-4">
               <span className="font-mono text-[10px] uppercase tracking-[.22em] text-[#c9a227]">

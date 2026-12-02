@@ -35,7 +35,7 @@ const FIELD_VERTEX_SHADER = /* glsl */ `
     // Mouse-responsive local deformation in world-aligned XZ plane
     vec2 pointerTarget = vec2(uPointer.x * 5.2, -uPointer.y * 3.4);
     float dist = distance(pos.xy, pointerTarget);
-    float pointerInfluence = smoothstep(3.8, 0.0, dist);
+    float pointerInfluence = 1.0 - smoothstep(0.0, 3.8, dist);
     h += pointerInfluence * 0.34 * sin(dist * 2.2 - uTime * 2.1);
 
     pos.z += h;
@@ -215,11 +215,13 @@ export function IntelligenceFieldTerrain({
     wireUniforms.uFrequency.value = surfaceUniforms.uFrequency.value;
     surfaceUniforms.uGoldMix.value = THREE.MathUtils.damp(surfaceUniforms.uGoldMix.value, targetGold, 2.5, dt);
     wireUniforms.uGoldMix.value = surfaceUniforms.uGoldMix.value;
-    const targetOpacity = environmentIndex === 0 ? 1.0 : 0.0;
-    surfaceUniforms.uOpacity.value = THREE.MathUtils.damp(surfaceUniforms.uOpacity.value, targetOpacity, 3.2, dt);
+    // Keep the engineered terrain present throughout every spatial chapter.
+    // Chapter-specific opacity preserves depth without making the ground disappear.
+    const targetOpacity = [0.94, 0.88, 0.82, 0.90, 0.96][environmentIndex] ?? 0.9;
+    surfaceUniforms.uOpacity.value = THREE.MathUtils.damp(surfaceUniforms.uOpacity.value, targetOpacity, 2.4, dt);
     wireUniforms.uOpacity.value = surfaceUniforms.uOpacity.value;
     if (groupRef.current) {
-      groupRef.current.visible = surfaceUniforms.uOpacity.value > 0.01;
+      groupRef.current.visible = true;
     }
   });
 

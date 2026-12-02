@@ -59,6 +59,24 @@ export function initSpatialScrollMotion(container: HTMLElement | null): () => vo
       );
     });
 
+    // Restrained scroll parallax: each marked layer moves a few pixels at a different rate.
+    // Keep this separate from reveal animations so text remains readable and stable.
+    const parallaxLayers = container.querySelectorAll<HTMLElement>("[data-parallax]");
+    parallaxLayers.forEach((el) => {
+      const distance = Number(el.dataset.parallax ?? 0);
+      if (!Number.isFinite(distance) || distance === 0) return;
+      g.to(el, {
+        y: -distance,
+        ease: "none",
+        scrollTrigger: {
+          trigger: el,
+          start: "top bottom",
+          end: "bottom top",
+          scrub: 0.65
+        }
+      });
+    });
+
     const staggerGroups = container.querySelectorAll<HTMLElement>("[data-motion-stagger]");
     staggerGroups.forEach((group) => {
       const items = group.querySelectorAll<HTMLElement>("[data-motion-item]");

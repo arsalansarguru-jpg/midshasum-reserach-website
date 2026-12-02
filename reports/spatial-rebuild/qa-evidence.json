@@ -1,0 +1,70 @@
+{
+  "homepageStatus": 200,
+  "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+  "core": "MIDSHASUM SPATIAL CORE",
+  "initial": {
+    "width": 1600,
+    "height": 1000,
+    "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "core": "MIDSHASUM SPATIAL CORE",
+    "environment": "core",
+    "triangles": 30442,
+    "drawCalls": 138,
+    "cameraX": 0.1,
+    "cameraY": 0,
+    "cameraZ": 9.4
+  },
+  "afterPointer": {
+    "pointerX": 0.88,
+    "cameraX": 0.294,
+    "cameraY": -0.034
+  },
+  "cameraResponded": true,
+  "environmentProof": [
+    {
+      "environment": "core",
+      "progress": 0,
+      "cameraX": 0.294,
+      "cameraZ": 9.4,
+      "triangles": 30442
+    },
+    {
+      "environment": "research",
+      "progress": 0.25,
+      "cameraX": 0.694,
+      "cameraZ": 10.341,
+      "triangles": 30474
+    },
+    {
+      "environment": "architecture",
+      "progress": 0.5,
+      "cameraX": -0.506,
+      "cameraZ": 11.1,
+      "triangles": 2048
+    },
+    {
+      "environment": "intelligence",
+      "progress": 0.75,
+      "cameraX": 0.394,
+      "cameraZ": 9.341,
+      "triangles": 5382
+    },
+    {
+      "environment": "outlook",
+      "progress": 0.98,
+      "cameraX": -0.656,
+      "cameraZ": 9.813,
+      "triangles": 1726
+    }
+  ],
+  "scrollChangedPerspective": true,
+  "mobile": {
+    "width": 370,
+    "height": 741,
+    "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+    "environment": "core",
+    "triangles": 16666
+  },
+  "researchTitle": "Investigating systems. Testing assumptions. Building understanding.",
+  "errors": []
+}

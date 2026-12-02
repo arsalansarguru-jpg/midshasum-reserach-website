@@ -78,6 +78,77 @@ const MAT = {
   },
 };
 
+function SpatialOrbitSystem({ reducedMotion, phase = 0 }: { reducedMotion: boolean; phase?: number }) {
+  const rig = useRef<THREE.Group>(null);
+  const orbitA = useRef<THREE.Group>(null);
+  const orbitB = useRef<THREE.Group>(null);
+  const orbitC = useRef<THREE.Group>(null);
+  const satellites = useRef<Array<THREE.Mesh | null>>([]);
+
+  useFrame((state, delta) => {
+    const t = state.clock.getElapsedTime();
+    const dt = Math.min(delta, 0.05);
+    if (!reducedMotion) {
+      if (rig.current) {
+        rig.current.rotation.y = Math.sin(t * 0.12 + phase) * 0.08;
+        rig.current.rotation.x = Math.cos(t * 0.1 + phase) * 0.045;
+      }
+      if (orbitA.current) orbitA.current.rotation.z += dt * 0.075;
+      if (orbitB.current) orbitB.current.rotation.x -= dt * 0.052;
+      if (orbitC.current) orbitC.current.rotation.y += dt * 0.09;
+      satellites.current.forEach((mesh, i) => {
+        if (!mesh) return;
+        const a = t * (0.18 + (i % 3) * 0.035) + (i / 8) * Math.PI * 2 + phase;
+        const r = i % 2 === 0 ? 2.12 : 2.72;
+        mesh.position.set(Math.cos(a) * r, Math.sin(a * 0.72) * 0.62, Math.sin(a) * r * 0.58);
+      });
+    }
+  });
+
+  return (
+    <group ref={rig}>
+      <group ref={orbitA} rotation={[0.92, 0.16, 0.28]}>
+        <mesh>
+          <torusGeometry args={[2.52, 0.012, 8, 160]} />
+          <meshBasicMaterial color="#c9a227" transparent opacity={0.62} />
+        </mesh>
+        <mesh rotation={[0, 0, Math.PI / 2]}>
+          <torusGeometry args={[2.52, 0.006, 6, 160, Math.PI * 1.28]} />
+          <meshBasicMaterial color="#e1c46b" transparent opacity={0.42} />
+        </mesh>
+      </group>
+      <group ref={orbitB} rotation={[0.2, 0.72, 1.04]}>
+        <mesh>
+          <torusGeometry args={[3.08, 0.009, 7, 160]} />
+          <meshBasicMaterial color="#71818d" transparent opacity={0.42} />
+        </mesh>
+        <mesh rotation={[0, 0, 0.9]}>
+          <torusGeometry args={[3.18, 0.004, 6, 160, Math.PI * 0.72]} />
+          <meshBasicMaterial color="#c9a227" transparent opacity={0.5} />
+        </mesh>
+      </group>
+      <group ref={orbitC} rotation={[1.28, 0.3, -0.4]}>
+        <mesh>
+          <torusGeometry args={[1.82, 0.008, 7, 128]} />
+          <meshBasicMaterial color="#e1c46b" transparent opacity={0.38} />
+        </mesh>
+      </group>
+      {Array.from({ length: 8 }, (_, i) => (
+        <mesh key={i} ref={(node) => { satellites.current[i] = node; }}>
+          <icosahedronGeometry args={[i % 3 === 0 ? 0.052 : 0.028, 1]} />
+          <meshStandardMaterial
+            color={i % 3 === 0 ? "#e1c46b" : "#a8b2b8"}
+            emissive={i % 3 === 0 ? "#8c6416" : "#26343e"}
+            emissiveIntensity={i % 3 === 0 ? 0.8 : 0.24}
+            metalness={0.78}
+            roughness={0.22}
+          />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
 function PrecisionRod({
   start,
   end,
@@ -779,14 +850,14 @@ function SpatialComposition({
       [2.15, -0.14, 0.2],
     ];
     const mobilePos: [number, number, number][] = [
-      [0, -2.3, 0],
-      [0, -2.2, 0],
-      [0, -2.3, 0],
-      [0, -2.2, 0],
-      [0, -2.35, 0],
+      [0, -1.25, 0],
+      [0, -1.15, 0],
+      [0, -1.22, 0],
+      [0, -1.15, 0],
+      [0, -1.3, 0],
     ];
     const desktopScales = [1.04, 0.98, 0.96, 0.95, 1.12];
-    const mobileScales = [0.64, 0.58, 0.6, 0.58, 0.68];
+    const mobileScales = [0.72, 0.68, 0.68, 0.68, 0.76];
 
     groups.current.forEach((g, i) => {
       if (!g) return;
@@ -799,10 +870,12 @@ function SpatialComposition({
       const pointerY = reduced ? 0 : pointerRef.current.y;
       const parallaxDepth = 1 + i * 0.1;
       g.position.set(
-        x + pointerX * (compact ? 0.035 : 0.09) * parallaxDepth,
-        y - pointerY * (compact ? 0.025 : 0.06) * parallaxDepth,
+        x + pointerX * (compact ? 0.055 : 0.12) * parallaxDepth,
+        y - pointerY * (compact ? 0.04 : 0.085) * parallaxDepth,
         z
       );
+      g.rotation.y = (i - 2) * 0.035 + pointerX * (compact ? 0.018 : 0.045);
+      g.rotation.x = pointerY * (compact ? 0.012 : 0.032);
       g.visible = env > 0.012;
     });
 
@@ -814,11 +887,11 @@ function SpatialComposition({
       { cam: [-0.85, -0.45, 9.8], look: [0.25, 0.15, 0] },
     ] as const;
     const mobileViews = [
-      { cam: [0, 0.1, 11.6], look: [0, -0.3, 0] },
-      { cam: [-0.1, 0.3, 12.0], look: [0, -0.3, 0] },
-      { cam: [0.2, 0.4, 12.4], look: [0, -0.32, 0] },
-      { cam: [-0.1, -0.2, 11.6], look: [0, -0.32, 0] },
-      { cam: [-0.15, -0.1, 11.2], look: [0, -0.24, 0] },
+      { cam: [0, 0.08, 10.8], look: [0, -0.72, 0] },
+      { cam: [-0.08, 0.18, 11.1], look: [0, -0.68, 0] },
+      { cam: [0.12, 0.22, 11.4], look: [0, -0.7, 0] },
+      { cam: [-0.08, -0.12, 10.8], look: [0, -0.68, 0] },
+      { cam: [-0.1, -0.06, 10.6], look: [0, -0.62, 0] },
     ] as const;
 
     const v = (compact ? mobileViews : desktopViews)[envIdx];
@@ -884,22 +957,27 @@ function SpatialComposition({
 
       {/* Chapter 01 — Engineered Computational Intelligence Core */}
       <group ref={(n) => { groups.current[0] = n; }}>
+        <SpatialOrbitSystem reducedMotion={reducedMotion ?? false} phase={0.2} />
         <EngineeredIntelligenceCore reducedMotion={reducedMotion ?? false} />
       </group>
       {/* Chapter 02 — Research Dimensions */}
       <group ref={(n) => { groups.current[1] = n; }}>
+        <SpatialOrbitSystem reducedMotion={reducedMotion ?? false} phase={1.1} />
         <ResearchInstallation reducedMotion={reducedMotion ?? false} />
       </group>
       {/* Chapter 03 — Technology Architecture */}
       <group ref={(n) => { groups.current[2] = n; }}>
+        <SpatialOrbitSystem reducedMotion={reducedMotion ?? false} phase={2.0} />
         <TechnologyArchitecture reducedMotion={reducedMotion ?? false} />
       </group>
       {/* Chapter 04 — Intelligence Space */}
       <group ref={(n) => { groups.current[3] = n; }}>
+        <SpatialOrbitSystem reducedMotion={reducedMotion ?? false} phase={2.8} />
         <IntelligenceArchitecture reducedMotion={reducedMotion ?? false} />
       </group>
       {/* Chapter 05 — Institutional Outlook (Monumental Architectural Colonnade) */}
       <group ref={(n) => { groups.current[4] = n; }}>
+        <SpatialOrbitSystem reducedMotion={reducedMotion ?? false} phase={3.7} />
         <InstitutionalMonument reducedMotion={reducedMotion ?? false} />
       </group>
 

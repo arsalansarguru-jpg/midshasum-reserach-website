@@ -78,383 +78,58 @@ const MAT = {
   },
 };
 
-function SpatialOrbitSystem({ reducedMotion, phase = 0 }: { reducedMotion: boolean; phase?: number }) {
-  const rig = useRef<THREE.Group>(null);
-  const orbitA = useRef<THREE.Group>(null);
-  const orbitB = useRef<THREE.Group>(null);
-  const orbitC = useRef<THREE.Group>(null);
-  const satellites = useRef<Array<THREE.Mesh | null>>([]);
-
-  useFrame((state, delta) => {
-    const t = state.clock.getElapsedTime();
-    const dt = Math.min(delta, 0.05);
-    if (!reducedMotion) {
-      if (rig.current) {
-        rig.current.rotation.y = Math.sin(t * 0.12 + phase) * 0.08;
-        rig.current.rotation.x = Math.cos(t * 0.1 + phase) * 0.045;
-      }
-      if (orbitA.current) orbitA.current.rotation.z += dt * 0.075;
-      if (orbitB.current) orbitB.current.rotation.x -= dt * 0.052;
-      if (orbitC.current) orbitC.current.rotation.y += dt * 0.09;
-      satellites.current.forEach((mesh, i) => {
-        if (!mesh) return;
-        const a = t * (0.18 + (i % 3) * 0.035) + (i / 8) * Math.PI * 2 + phase;
-        const r = i % 2 === 0 ? 2.12 : 2.72;
-        mesh.position.set(Math.cos(a) * r, Math.sin(a * 0.72) * 0.62, Math.sin(a) * r * 0.58);
-      });
-    }
-  });
-
-  return (
-    <group ref={rig}>
-      <group ref={orbitA} rotation={[0.92, 0.16, 0.28]}>
-        <mesh>
-          <torusGeometry args={[2.52, 0.012, 8, 160]} />
-          <meshBasicMaterial color="#c9a227" transparent opacity={0.62} />
-        </mesh>
-        <mesh rotation={[0, 0, Math.PI / 2]}>
-          <torusGeometry args={[2.52, 0.006, 6, 160, Math.PI * 1.28]} />
-          <meshBasicMaterial color="#e1c46b" transparent opacity={0.42} />
-        </mesh>
-      </group>
-      <group ref={orbitB} rotation={[0.2, 0.72, 1.04]}>
-        <mesh>
-          <torusGeometry args={[3.08, 0.009, 7, 160]} />
-          <meshBasicMaterial color="#71818d" transparent opacity={0.42} />
-        </mesh>
-        <mesh rotation={[0, 0, 0.9]}>
-          <torusGeometry args={[3.18, 0.004, 6, 160, Math.PI * 0.72]} />
-          <meshBasicMaterial color="#c9a227" transparent opacity={0.5} />
-        </mesh>
-      </group>
-      <group ref={orbitC} rotation={[1.28, 0.3, -0.4]}>
-        <mesh>
-          <torusGeometry args={[1.82, 0.008, 7, 128]} />
-          <meshBasicMaterial color="#e1c46b" transparent opacity={0.38} />
-        </mesh>
-      </group>
-      {Array.from({ length: 8 }, (_, i) => (
-        <mesh key={i} ref={(node) => { satellites.current[i] = node; }}>
-          <icosahedronGeometry args={[i % 3 === 0 ? 0.052 : 0.028, 1]} />
-          <meshStandardMaterial
-            color={i % 3 === 0 ? "#e1c46b" : "#a8b2b8"}
-            emissive={i % 3 === 0 ? "#8c6416" : "#26343e"}
-            emissiveIntensity={i % 3 === 0 ? 0.8 : 0.24}
-            metalness={0.78}
-            roughness={0.22}
-          />
-        </mesh>
-      ))}
-    </group>
-  );
-}
-
-function PrecisionRod({
-  start,
-  end,
-  radius = 0.025,
-  mat = MAT.darkTitanium,
-}: {
-  start: THREE.Vector3;
-  end: THREE.Vector3;
-  radius?: number;
-  mat?: object;
-}) {
-  const dir = useMemo(() => end.clone().sub(start), [end, start]);
-  const quat = useMemo(
-    () => new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize()),
-    [dir]
-  );
-  const pos = useMemo(() => start.clone().add(end).multiplyScalar(0.5), [end, start]);
-  return (
-    <mesh position={pos} quaternion={quat} castShadow>
-      <cylinderGeometry args={[radius * 0.8, radius, dir.length(), 10, 1]} />
-      <meshPhysicalMaterial {...mat} />
-    </mesh>
-  );
-}
-
-// ─── ENVIRONMENT 1 & 5: THE MIDSHASUM RESEARCH CORE ──────────────────────────
-// Asymmetrical, monumental precision-engineered architectural sculpture.
-// Layered black titanium cantilevered planes, brushed champagne-gold calibration
-// ribs, recessed optical aperture, and an articulated inner polyhedral core.
 // ─── ENVIRONMENT 1: ENGINEERED COMPUTATIONAL INTELLIGENCE CORE ───────────────
 // Precision multi-tier computational & optical interferometer assembly with
 // interactive axial structural reveal, articulated processor rings, glass core,
 // and ascending optical data-packet waveguides.
 
-function EngineeredIntelligenceCore({
-  reducedMotion,
-}: {
-  reducedMotion: boolean;
-}) {
-  const root = useRef<THREE.Group>(null);
-  const upperCollar = useRef<THREE.Group>(null);
-  const lowerCollar = useRef<THREE.Group>(null);
-  const bladeRingA = useRef<THREE.Group>(null);
-  const bladeRingB = useRef<THREE.Group>(null);
-  const innerSpindle = useRef<THREE.Mesh>(null);
-  const pulsesRef = useRef<Array<THREE.Mesh | null>>([]);
-  const [hovered, setHovered] = useState(false);
-
-  const pylonAngles = useMemo(() => [0, Math.PI / 2, Math.PI, (Math.PI * 3) / 2], []);
-  const finAngles = useMemo(() => Array.from({ length: 16 }, (_, i) => (i / 16) * Math.PI * 2), []);
-  const bladeAngles = useMemo(() => Array.from({ length: 12 }, (_, i) => (i / 12) * Math.PI * 2), []);
-  const pulseConfigs = useMemo(
-    () =>
-      Array.from({ length: 8 }, (_, i) => ({
-        angle: (i / 4) * Math.PI * 0.5 + (i >= 4 ? Math.PI / 4 : 0),
-        radius: i < 4 ? 0.54 : 0.36,
-        speed: i < 4 ? 0.42 : -0.36,
-        offset: i * 0.25,
-      })),
-    []
-  );
-
-  useFrame((state, delta) => {
-    const dt = Math.min(delta, 0.05);
-    const t = state.clock.getElapsedTime();
-
-    if (root.current && !reducedMotion) {
-      root.current.rotation.y = -0.22 + Math.sin(t * 0.22) * 0.08;
-      root.current.rotation.x = 0.14 + Math.cos(t * 0.17) * 0.025;
-    }
-
-    // Interactive axial structural reveal on hover/click
-    const targetReveal = hovered ? 0.42 : 0.0;
-    if (upperCollar.current) {
-      upperCollar.current.position.y = THREE.MathUtils.damp(
-        upperCollar.current.position.y,
-        0.78 + targetReveal,
-        5,
-        dt
-      );
-    }
-    if (lowerCollar.current) {
-      lowerCollar.current.position.y = THREE.MathUtils.damp(
-        lowerCollar.current.position.y,
-        -0.78 - targetReveal,
-        5,
-        dt
-      );
-    }
-
-    // Counter-rotating internal processor rings
-    if (!reducedMotion) {
-      if (bladeRingA.current) bladeRingA.current.rotation.y += dt * (hovered ? 0.45 : 0.18);
-      if (bladeRingB.current) bladeRingB.current.rotation.y -= dt * (hovered ? 0.38 : 0.14);
-      if (innerSpindle.current) {
-        innerSpindle.current.rotation.y += dt * 0.32;
-        innerSpindle.current.rotation.z = Math.sin(t * 0.7) * 0.08;
-      }
-
-      // Travelling golden optical data pulses along vertical waveguides
-      pulsesRef.current.forEach((mesh, idx) => {
-        if (!mesh) return;
-        const cfg = pulseConfigs[idx];
-        const yNorm = ((t * cfg.speed + cfg.offset) % 1 + 1) % 1;
-        mesh.position.y = -1.15 + yNorm * 2.3;
-        mesh.position.x = Math.cos(cfg.angle) * cfg.radius;
-        mesh.position.z = Math.sin(cfg.angle) * cfg.radius;
-      });
-    }
-  });
-
-  return (
-    <group
-      ref={root}
-      rotation={[0.14, -0.22, 0]}
-      onPointerOver={(e) => {
-        e.stopPropagation();
-        setHovered(true);
-      }}
-      onPointerOut={() => setHovered(false)}
-      onClick={(e) => {
-        e.stopPropagation();
-        setHovered((v) => !v);
-      }}
-    >
-      {/* 4 Precision Titanium Structural Pylons & Optical Waveguide Buses */}
-      {pylonAngles.map((ang, i) => (
-        <group key={i} rotation={[0, ang, 0]}>
-          <mesh position={[1.08, 0, 0]} castShadow receiveShadow>
-            <boxGeometry args={[0.12, 2.75, 0.22]} />
-            <meshPhysicalMaterial {...MAT.blackTitanium} />
-          </mesh>
-          <mesh position={[0.98, 0, 0]}>
-            <cylinderGeometry args={[0.016, 0.016, 2.52, 10]} />
-            <meshPhysicalMaterial {...MAT.champagneGold} />
-          </mesh>
-        </group>
-      ))}
-
-      {/* Central Translucent Architectural Glass Resonator Chamber */}
-      <mesh>
-        <cylinderGeometry args={[0.66, 0.66, 2.15, 36, 1, true]} />
-        <meshPhysicalMaterial
-          color="#d4e0ea"
-          metalness={0.05}
-          roughness={0.08}
-          transmission={0.72}
-          transparent
-          opacity={0.42}
-          ior={1.48}
-          thickness={0.45}
-          envMapIntensity={1.8}
-          side={THREE.DoubleSide}
-        />
-      </mesh>
-
-      {/* Internal Brushed-Gold Optical Interferometer Spindle */}
-      <mesh ref={innerSpindle}>
-        <cylinderGeometry args={[0.14, 0.14, 1.95, 16]} />
-        <meshPhysicalMaterial
-          color={hovered ? "#e6ca72" : "#c9a227"}
-          metalness={0.94}
-          roughness={0.14}
-          clearcoat={0.9}
-          emissive="#4a2e05"
-          emissiveIntensity={hovered ? 0.45 : 0.18}
-          envMapIntensity={2.0}
-        />
-      </mesh>
-
-      {/* Internal Articulated Processor Blade Rings */}
-      <group ref={bladeRingA} position={[0, 0.24, 0]}>
-        <mesh rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[0.78, 0.022, 10, 48]} />
-          <meshPhysicalMaterial {...MAT.darkTitanium} />
-        </mesh>
-        {bladeAngles.map((ang, i) => (
-          <mesh key={i} position={[Math.cos(ang) * 0.56, 0, Math.sin(ang) * 0.56]} rotation={[0, -ang, 0]}>
-            <boxGeometry args={[0.36, 0.04, 0.016]} />
-            <meshPhysicalMaterial {...(i % 3 === 0 ? MAT.champagneGold : MAT.darkTitanium)} />
-          </mesh>
-        ))}
-      </group>
-
-      <group ref={bladeRingB} position={[0, -0.24, 0]}>
-        <mesh rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[0.78, 0.022, 10, 48]} />
-          <meshPhysicalMaterial {...MAT.champagneGold} />
-        </mesh>
-        {bladeAngles.map((ang, i) => (
-          <mesh key={i} position={[Math.cos(ang) * 0.56, 0, Math.sin(ang) * 0.56]} rotation={[0, -ang, 0]}>
-            <boxGeometry args={[0.34, 0.036, 0.014]} />
-            <meshPhysicalMaterial {...(i % 4 === 0 ? MAT.brushedChampagne : MAT.steelBlue)} />
-          </mesh>
-        ))}
-      </group>
-
-      {/* Ascending Golden Optical Data Pulses */}
-      {pulseConfigs.map((_, idx) => (
-        <mesh
-          key={idx}
-          ref={(n) => {
-            pulsesRef.current[idx] = n;
-          }}
-        >
-          <sphereGeometry args={[0.028, 10, 10]} />
-          <meshPhysicalMaterial
-            color="#e1c46b"
-            emissive="#c9a227"
-            emissiveIntensity={1.1}
-            metalness={0.4}
-            roughness={0.2}
-          />
-        </mesh>
-      ))}
-
-      {/* Upper Articulated Housing Collar (Separates on Hover/Click) */}
-      <group ref={upperCollar} position={[0, 0.78, 0]}>
-        <mesh castShadow>
-          <cylinderGeometry args={[1.02, 1.12, 0.24, 32]} />
-          <meshPhysicalMaterial {...MAT.blackTitanium} />
-        </mesh>
-        <mesh position={[0, 0.14, 0]} rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[0.96, 0.018, 8, 48]} />
-          <meshPhysicalMaterial {...MAT.champagneGold} />
-        </mesh>
-      </group>
-
-      {/* Lower Articulated Housing Collar (Separates on Hover/Click) */}
-      <group ref={lowerCollar} position={[0, -0.78, 0]}>
-        <mesh castShadow>
-          <cylinderGeometry args={[1.12, 1.02, 0.24, 32]} />
-          <meshPhysicalMaterial {...MAT.blackTitanium} />
-        </mesh>
-        <mesh position={[0, -0.14, 0]} rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[0.96, 0.018, 8, 48]} />
-          <meshPhysicalMaterial {...MAT.champagneGold} />
-        </mesh>
-      </group>
-
-      {/* Stepped Circular Precision Datum Base + 16 Radial Fins */}
-      <group position={[0, -1.52, 0]}>
-        <mesh receiveShadow>
-          <cylinderGeometry args={[1.48, 1.62, 0.12, 48]} />
-          <meshPhysicalMaterial {...MAT.blackTitanium} />
-        </mesh>
-        <mesh position={[0, 0.07, 0]}>
-          <cylinderGeometry args={[1.28, 1.34, 0.02, 48]} />
-          <meshPhysicalMaterial {...MAT.champagneGold} />
-        </mesh>
-        {finAngles.map((ang, i) => (
-          <mesh key={i} position={[Math.cos(ang) * 1.38, 0.1, Math.sin(ang) * 1.38]} rotation={[0, -ang, 0]}>
-            <boxGeometry args={[0.18, 0.06, 0.025]} />
-            <meshPhysicalMaterial {...MAT.darkTitanium} />
-          </mesh>
-        ))}
-      </group>
+function EngineeredIntelligenceCore({ reducedMotion }: { reducedMotion: boolean }) {
+  const root=useRef<THREE.Group>(null), rotor=useRef<THREE.Group>(null);
+  useFrame((state,delta)=>{if(!reducedMotion&&root.current)root.current.rotation.y=THREE.MathUtils.damp(root.current.rotation.y,-.16+Math.sin(state.clock.elapsedTime*.14)*.02,2,delta);if(!reducedMotion&&rotor.current)rotor.current.rotation.y+=delta*.1;});
+  return <group ref={root} rotation={[.08,-.16,0]}>
+    {/* Precision optical-compute instrument: machined chassis and isolation mounts */}
+    <mesh position={[0,-1.18,0]}><boxGeometry args={[3.35,.22,2.15]}/><meshPhysicalMaterial {...MAT.blackTitanium}/></mesh>
+    {[-1.35,1.35].map(x=>[-.82,.82].map(z=><mesh key={x+":"+z} position={[x,-1.34,z]}><cylinderGeometry args={[.13,.16,.16,24]}/><meshPhysicalMaterial {...MAT.darkTitanium}/></mesh>))}
+    <mesh position={[0,-.92,0]}><boxGeometry args={[2.95,.18,1.82]}/><meshPhysicalMaterial {...MAT.darkTitanium}/></mesh>
+    {[-1.18,1.18].map(x=><group key={x}>
+      <mesh position={[x,.05,0]}><boxGeometry args={[.16,1.95,1.62]}/><meshPhysicalMaterial {...MAT.blackTitanium}/></mesh>
+      <mesh position={[x,.05,.83]}><boxGeometry args={[.19,1.92,.035]}/><meshPhysicalMaterial {...MAT.champagneGold}/></mesh>
+      {[-.68,.68].map(z=><mesh key={z} position={[x,.05,z]}><boxGeometry args={[.23,1.75,.08]}/><meshPhysicalMaterial {...MAT.darkTitanium}/></mesh>)}
+    </group>)}
+    <mesh position={[0,.82,0]}><boxGeometry args={[2.55,.16,1.72]}/><meshPhysicalMaterial {...MAT.blackTitanium}/></mesh>
+    <mesh position={[0,.91,.01]}><boxGeometry args={[2.22,.035,1.42]}/><meshPhysicalMaterial {...MAT.brushedChampagne}/></mesh>
+    <mesh position={[0,-.02,0]}><boxGeometry args={[1.62,1.42,1.18]}/><meshPhysicalMaterial color="#26343c" metalness={.82} roughness={.24} clearcoat={.8}/></mesh>
+    {Array.from({length:9},(_,i)=><mesh key={i} position={[-.69+i*.172,.02,.604]}><boxGeometry args={[.075,1.16,.018]}/><meshPhysicalMaterial {...(i===4?MAT.champagneGold:MAT.darkTitanium)}/></mesh>)}
+    <mesh position={[0,-.02,.62]}><boxGeometry args={[.92,.74,.045]}/><meshPhysicalMaterial color="#111a20" metalness={.72} roughness={.2}/></mesh>
+    <mesh position={[0,-.02,.65]}><circleGeometry args={[.29,48]}/><meshPhysicalMaterial color="#263e4a" metalness={.3} roughness={.08} transparent opacity={.85}/></mesh>
+    <mesh position={[0,-.02,.68]}><circleGeometry args={[.12,40]}/><meshPhysicalMaterial {...MAT.champagneGold}/></mesh>
+    <group ref={rotor} position={[0,.52,.02]}>
+      <mesh><boxGeometry args={[1.88,.1,.13]}/><meshPhysicalMaterial {...MAT.darkTitanium}/></mesh>
+      {[-.72,-.36,0,.36,.72].map(x=><mesh key={x} position={[x,-.08,0]}><cylinderGeometry args={[.075,.075,.16,20]}/><meshPhysicalMaterial {...MAT.champagneGold}/></mesh>)}
     </group>
-  );
+    {[-.82,.82].map(x=>[-.62,.62].map(z=><mesh key={x+":"+z} position={[x,.76,z]}><cylinderGeometry args={[.045,.045,.08,16]}/><meshPhysicalMaterial {...MAT.brushedChampagne}/></mesh>))}
+  </group>;
 }
 
 // ─── ENVIRONMENT 5: INSTITUTIONAL MONUMENT ───────────────────────────────────
 // Minimalist architectural colonnade & horizon ring for Chapter 05 (outlook).
 
 function InstitutionalMonument({ reducedMotion }: { reducedMotion: boolean }) {
-  const root = useRef<THREE.Group>(null);
-  const ringRef = useRef<THREE.Mesh>(null);
-
-  useFrame((state, delta) => {
-    const t = state.clock.getElapsedTime();
-    if (root.current && !reducedMotion) {
-      root.current.rotation.y = 0.28 + Math.sin(t * 0.18) * 0.05;
-    }
-    if (ringRef.current && !reducedMotion) {
-      ringRef.current.rotation.z += delta * 0.12;
-    }
-  });
-
-  return (
-    <group ref={root} rotation={[0.06, 0.28, 0]}>
-      {[
-        { x: -0.95, h: 2.9, z: -0.15 },
-        { x: 0, h: 3.55, z: 0.12 },
-        { x: 0.95, h: 2.55, z: -0.15 },
-      ].map((col, idx) => (
-        <group key={idx} position={[col.x, (col.h - 3.2) * 0.5, col.z]}>
-          <mesh castShadow receiveShadow>
-            <boxGeometry args={[0.52, col.h, 0.36]} />
-            <meshPhysicalMaterial {...(idx === 1 ? MAT.blackTitanium : MAT.darkTitanium)} />
-          </mesh>
-          <mesh position={[0, col.h * 0.5 + 0.01, 0]}>
-            <boxGeometry args={[0.54, 0.025, 0.38]} />
-            <meshPhysicalMaterial {...MAT.champagneGold} />
-          </mesh>
-        </group>
-      ))}
-      <mesh ref={ringRef} position={[0, 0.15, 0.28]} rotation={[0.35, 0.15, 0]}>
-        <torusGeometry args={[1.42, 0.018, 10, 64]} />
-        <meshPhysicalMaterial {...MAT.champagneGold} />
-      </mesh>
-      <mesh position={[0, -1.68, 0]} receiveShadow>
-        <boxGeometry args={[3.2, 0.1, 1.35]} />
-        <meshPhysicalMaterial {...MAT.blackTitanium} />
-      </mesh>
-    </group>
-  );
+  const root=useRef<THREE.Group>(null);
+  useFrame((state,delta)=>{if(!reducedMotion&&root.current)root.current.rotation.y=THREE.MathUtils.damp(root.current.rotation.y,.1+Math.sin(state.clock.elapsedTime*.1)*.015,2,delta);});
+  return <group ref={root} rotation={[0,.1,0]}>
+    <mesh position={[0,-1.28,0]}><boxGeometry args={[4.1,.22,2.55]}/><meshPhysicalMaterial {...MAT.blackTitanium}/></mesh>
+    <mesh position={[0,-1.14,0]}><boxGeometry args={[3.82,.08,2.28]}/><meshPhysicalMaterial {...MAT.champagneGold}/></mesh>
+    <mesh position={[-.55,-.42,-.12]}><boxGeometry args={[1.72,1.38,1.55]}/><meshPhysicalMaterial color="#29343a" metalness={.78} roughness={.28}/></mesh>
+    <mesh position={[.82,-.12,-.18]}><boxGeometry args={[1.05,1.98,1.48]}/><meshPhysicalMaterial {...MAT.blackTitanium}/></mesh>
+    <mesh position={[.18,.9,-.22]}><boxGeometry args={[1.62,.12,1.56]}/><meshPhysicalMaterial {...MAT.brushedChampagne}/></mesh>
+    <mesh position={[-.55,.22,.68]}><boxGeometry args={[1.38,.96,.025]}/><meshPhysicalMaterial color="#8197a2" metalness={.22} roughness={.12} transparent opacity={.32}/></mesh>
+    {Array.from({length:9},(_,i)=><mesh key={i} position={[-1.19+i*.16,.22,.72]}><boxGeometry args={[.018,.94,.035]}/><meshPhysicalMaterial {...MAT.darkTitanium}/></mesh>)}
+    {Array.from({length:13},(_,i)=><mesh key={i} position={[.28+i*.105,-.12,.62]} rotation={[0,0,-.08]}><boxGeometry args={[.035,1.82,.12]}/><meshPhysicalMaterial {...(i%4===0?MAT.champagneGold:MAT.darkTitanium)}/></mesh>)}
+    <mesh position={[.38,.72,-.05]}><boxGeometry args={[2.25,.12,.48]}/><meshPhysicalMaterial {...MAT.darkTitanium}/></mesh>
+    {[-.55,.45,1.3].map(x=><mesh key={x} position={[x,-.76,-.5]}><boxGeometry args={[.11,.72,.12]}/><meshPhysicalMaterial {...MAT.brushedChampagne}/></mesh>)}
+    <mesh position={[0,-.99,.95]}><boxGeometry args={[2.8,.06,.08]}/><meshPhysicalMaterial {...MAT.champagneGold}/></mesh>
+  </group>;
 }
 
 // ─── ENVIRONMENT 2: RESEARCH DIMENSIONS ────────────────────────────────────
@@ -478,95 +153,24 @@ const RESEARCH_EDGES = [
 ];
 
 function ResearchInstallation({ reducedMotion }: { reducedMotion: boolean }) {
-  const group = useRef<THREE.Group>(null);
-  const nodes = useMemo(() => RESEARCH_NODES.map(([x, y, z]) => new THREE.Vector3(x, y, z)), []);
-
-  const cables = useMemo(
-    () =>
-      RESEARCH_EDGES.map(([from, to], i) => {
-        const a = nodes[from];
-        const b = nodes[to];
-        const mid = a.clone().lerp(b, 0.5);
-        mid.z += i % 2 === 0 ? 0.4 : -0.5;
-        mid.y += ((i % 3) - 1) * 0.15;
-        return new THREE.CatmullRomCurve3([a, mid, b]);
-      }),
-    [nodes]
-  );
-
-  useFrame((_, delta) => {
-    if (group.current && !reducedMotion) {
-      group.current.rotation.y = THREE.MathUtils.damp(group.current.rotation.y, 0.14, 0.28, delta);
-      group.current.rotation.x = THREE.MathUtils.damp(group.current.rotation.x, -0.07, 0.25, delta);
-    }
-  });
-
-  return (
-    <group ref={group} rotation={[-0.08, -0.14, 0.06]}>
-      {cables.map((curve, i) => {
-        const isPrimary = i % 4 === 0;
-        return (
-          <mesh key={i}>
-            <tubeGeometry args={[curve, 48, isPrimary ? 0.016 : 0.009, 7, false]} />
-            <meshPhysicalMaterial
-              color={isPrimary ? "#c9a227" : "#5c6b74"}
-              metalness={isPrimary ? 0.86 : 0.72}
-              roughness={isPrimary ? 0.22 : 0.36}
-              transparent
-              opacity={isPrimary ? 0.82 : 0.52}
-            />
-          </mesh>
-        );
-      })}
-
-      {RESEARCH_NODES.map(([x, y, z, scale, role], i) => {
-        const pos = new THREE.Vector3(x, y, z);
-        const isHub = role === "accent";
-        const isPrimary = role === "primary";
-        const mat = isHub ? MAT.champagneGold : isPrimary ? MAT.darkTitanium : MAT.steelBlue;
-        const s = scale * 0.22;
-        return (
-          <group key={i} position={pos}>
-            {isHub ? (
-              <mesh rotation={[i * 0.3, i * 0.4, i * 0.2]} scale={s * 1.1} castShadow>
-                <icosahedronGeometry args={[1, 0]} />
-                <meshPhysicalMaterial {...mat} />
-              </mesh>
-            ) : isPrimary ? (
-              <mesh rotation={[i * 0.25, i * 0.35, i * 0.18]} scale={s} castShadow>
-                <dodecahedronGeometry args={[1, 0]} />
-                <meshPhysicalMaterial {...mat} />
-              </mesh>
-            ) : (
-              <mesh rotation={[i * 0.2, i * 0.28, i * 0.14]} scale={s * 0.9} castShadow>
-                <octahedronGeometry args={[1, 0]} />
-                <meshPhysicalMaterial {...mat} />
-              </mesh>
-            )}
-            {(isHub || isPrimary) && (
-              <mesh rotation={[Math.PI / 2, i * 0.3, 0]} scale={isHub ? 1.0 : 0.72}>
-                <torusGeometry args={[s * 1.9, 0.009, 6, 48]} />
-                <meshPhysicalMaterial
-                  color={isHub ? "#e1c46b" : "#8fa0aa"}
-                  metalness={0.84}
-                  roughness={0.24}
-                  transparent
-                  opacity={isHub ? 0.72 : 0.42}
-                />
-              </mesh>
-            )}
-          </group>
-        );
-      })}
-
-      {[-1.6, 0.0, 1.5].map((x, i) => (
-        <mesh key={i} position={[x, -1.74 + i * 0.08, -0.4]} rotation={[0, i * 0.08, -0.12 + i * 0.08]}>
-          <boxGeometry args={[0.6, 0.014, 0.44]} />
-          <meshPhysicalMaterial color="#2a363d" metalness={0.84} roughness={0.28} />
-        </mesh>
-      ))}
-    </group>
-  );
+  const root=useRef<THREE.Group>(null);
+  useFrame((state,delta)=>{if(root.current&&!reducedMotion)root.current.rotation.y=THREE.MathUtils.damp(root.current.rotation.y,-.12+Math.sin(state.clock.elapsedTime*.12)*.02,2,delta);});
+  return <group ref={root} rotation={[.08,-.12,0]}>
+    <mesh position={[0,-1.12,0]}><boxGeometry args={[3.8,.22,2.35]}/><meshPhysicalMaterial {...MAT.blackTitanium}/></mesh>
+    <mesh position={[0,-.98,0]}><boxGeometry args={[3.55,.08,2.12]}/><meshPhysicalMaterial color="#46545b" metalness={.84} roughness={.34}/></mesh>
+    {Array.from({length:11},(_,i)=>Array.from({length:6},(_,j)=><mesh key={i+":"+j} position={[-1.58+i*.316,-.925,-.82+j*.328]}><cylinderGeometry args={[.018,.018,.012,12]}/><meshPhysicalMaterial {...MAT.champagneGold}/></mesh>))}
+    {[-1.35,1.35].map(x=><mesh key={x} position={[x,-.46,-.65]}><boxGeometry args={[.16,1.0,.16]}/><meshPhysicalMaterial {...MAT.darkTitanium}/></mesh>)}
+    <mesh position={[0,-.02,-.64]}><boxGeometry args={[2.7,.12,.16]}/><meshPhysicalMaterial {...MAT.brushedChampagne}/></mesh>
+    {[-.92,0,.92].map((x,i)=><group key={x} position={[x,0,.12]}>
+      <mesh position={[0,-.64,0]}><boxGeometry args={[.55,.12,.5]}/><meshPhysicalMaterial {...MAT.darkTitanium}/></mesh>
+      <mesh position={[0,-.17,0]}><cylinderGeometry args={[.2,.24,.82,32]}/><meshPhysicalMaterial {...MAT.blackTitanium}/></mesh>
+      <mesh position={[0,.28,.02]}><cylinderGeometry args={[.22,.22,.12,32]}/><meshPhysicalMaterial {...MAT.champagneGold}/></mesh>
+      <mesh position={[0,.38,.02]}><cylinderGeometry args={[.15,.15,.08,32]}/><meshPhysicalMaterial color="#243b49" metalness={.25} roughness={.08}/></mesh>
+      <mesh position={[0,.435,.02]}><circleGeometry args={[.105,32]}/><meshPhysicalMaterial color="#6d8996" metalness={.18} roughness={.08}/></mesh>
+      {[-.18,.18].map(z=><mesh key={z} position={[0,-.17,z]}><boxGeometry args={[.035,.65,.035]}/><meshPhysicalMaterial {...MAT.brushedChampagne}/></mesh>)}
+    </group>)}
+    <mesh position={[0,.78,-.3]}><boxGeometry args={[2.9,.09,.22]}/><meshPhysicalMaterial {...MAT.blackTitanium}/></mesh>
+  </group>;
 }
 
 // ─── ENVIRONMENT 3: TECHNOLOGY ARCHITECTURE ────────────────────────────────
@@ -575,232 +179,50 @@ const tierLevels = [-1.1, 0.14, 1.28] as const;
 const tierRadii = [1.52, 1.12, 0.64] as const;
 
 function TechnologyArchitecture({ reducedMotion }: { reducedMotion: boolean }) {
-  const root = useRef<THREE.Group>(null);
-  const innerCore = useRef<THREE.Mesh>(null);
-
-  const struts = useMemo(
-    () =>
-      Array.from({ length: 5 }, (_, i) => {
-        const lowerAngle = (i / 5) * Math.PI * 2;
-        const upperAngle = ((i + 0.5) / 5) * Math.PI * 2;
-        return {
-          start: new THREE.Vector3(Math.cos(lowerAngle) * 1.4, tierLevels[0], Math.sin(lowerAngle) * 1.4),
-          end: new THREE.Vector3(Math.cos(upperAngle) * 0.62, tierLevels[2], Math.sin(upperAngle) * 0.62),
-          gold: i === 2,
-        };
-      }),
-    []
-  );
-
-  const bracingRods = useMemo(
-    () =>
-      Array.from({ length: 5 }, (_, i) => {
-        const a1 = (i / 5) * Math.PI * 2 + 0.22;
-        const a2 = ((i + 0.42) / 5) * Math.PI * 2 + 0.22;
-        return {
-          start: new THREE.Vector3(Math.cos(a1) * 1.08, tierLevels[1], Math.sin(a1) * 1.08),
-          end: new THREE.Vector3(Math.cos(a2) * 1.42, tierLevels[0], Math.sin(a2) * 1.42),
-        };
-      }),
-    []
-  );
-
-  useFrame((_, delta) => {
-    if (root.current && !reducedMotion) {
-      root.current.rotation.y = THREE.MathUtils.damp(root.current.rotation.y, -0.32, 0.3, delta);
-      root.current.rotation.x = THREE.MathUtils.damp(root.current.rotation.x, 0.1, 0.26, delta);
-    }
-    if (innerCore.current && !reducedMotion) {
-      innerCore.current.rotation.y += delta * 0.22;
-    }
-  });
-
-  return (
-    <group ref={root} rotation={[0.1, -0.32, 0.03]}>
-      {tierLevels.map((h, i) => (
-        <group key={h}>
-          <mesh position={[0, h, 0]} rotation={[0, (i * Math.PI) / 5, 0]}>
-            <torusGeometry args={[tierRadii[i], i === 1 ? 0.058 : 0.038, 5, 5]} />
-            <meshPhysicalMaterial {...(i === 1 ? MAT.champagneGold : MAT.blackTitanium)} />
-          </mesh>
-          <mesh position={[0, h, 0]} rotation={[0, (i * Math.PI) / 5 + Math.PI / 10, 0]}>
-            <torusGeometry args={[tierRadii[i] * 0.86, 0.013, 4, 5]} />
-            <meshPhysicalMaterial {...MAT.brushedChampagne} />
-          </mesh>
-          <mesh position={[0, h - (i === 0 ? 0.015 : 0.01), 0]} rotation={[0, (i * Math.PI) / 5, 0]}>
-            <ringGeometry args={[tierRadii[i] * 0.14, tierRadii[i] * 0.88, 5]} />
-            <meshPhysicalMaterial color="#1a2228" metalness={0.88} roughness={0.18} clearcoat={0.9} side={THREE.DoubleSide} />
-          </mesh>
-        </group>
-      ))}
-
-      <mesh position={[0, 0.1, 0]} castShadow>
-        <cylinderGeometry args={[0.11, 0.18, 2.6, 5, 2]} />
-        <meshPhysicalMaterial {...MAT.blackTitanium} />
-      </mesh>
-      <mesh position={[0, 0.1, 0]}>
-        <cylinderGeometry args={[0.055, 0.055, 2.78, 5, 1]} />
-        <meshPhysicalMaterial {...MAT.champagneGold} />
-      </mesh>
-
-      <mesh ref={innerCore} position={[0, 0.1, 0]} scale={[0.88, 0.72, 0.88]}>
-        <dodecahedronGeometry args={[0.42, 0]} />
-        <meshPhysicalMaterial color="#3a4d57" metalness={0.92} roughness={0.17} clearcoat={1.0} clearcoatRoughness={0.1} envMapIntensity={1.8} />
-      </mesh>
-
-      {struts.map(({ start, end, gold }, i) => (
-        <PrecisionRod key={i} start={start} end={end} radius={gold ? 0.052 : 0.038} mat={gold ? MAT.champagneGold : MAT.darkTitanium} />
-      ))}
-
-      {bracingRods.map(({ start, end }, i) => (
-        <PrecisionRod key={i} start={start} end={end} radius={0.022} mat={MAT.steelBlue} />
-      ))}
-
-      {Array.from({ length: 5 }, (_, i) => {
-        const angle = (i / 5) * Math.PI * 2;
-        return (
-          <mesh key={i} position={[Math.cos(angle) * 1.4, tierLevels[0], Math.sin(angle) * 1.4]}>
-            <sphereGeometry args={[0.07, 10, 10]} />
-            <meshPhysicalMaterial {...MAT.brushedChampagne} />
-          </mesh>
-        );
-      })}
+  const root=useRef<THREE.Group>(null), wafer=useRef<THREE.Group>(null);
+  useFrame((state,delta)=>{if(!reducedMotion&&root.current)root.current.rotation.y=THREE.MathUtils.damp(root.current.rotation.y,-.18+Math.sin(state.clock.elapsedTime*.11)*.018,2,delta);if(!reducedMotion&&wafer.current)wafer.current.rotation.y+=delta*.035;});
+  return <group ref={root} rotation={[.12,-.18,0]}>
+    <mesh position={[0,-1.02,0]}><boxGeometry args={[3.35,.18,2.4]}/><meshPhysicalMaterial {...MAT.blackTitanium}/></mesh>
+    <mesh position={[0,-.88,0]}><boxGeometry args={[3.12,.1,2.2]}/><meshPhysicalMaterial {...MAT.champagneGold}/></mesh>
+    <mesh position={[0,-.66,0]}><boxGeometry args={[2.88,.28,1.96]}/><meshPhysicalMaterial color="#253942" metalness={.8} roughness={.3}/></mesh>
+    {Array.from({length:14},(_,i)=>Array.from({length:8},(_,j)=><mesh key={i+":"+j} position={[-1.27+i*.195,-.47,-.73+j*.208]}><boxGeometry args={[.045,.1,.045]}/><meshPhysicalMaterial {...MAT.brushedChampagne}/></mesh>))}
+    <mesh position={[0,-.25,0]}><boxGeometry args={[2.28,.16,1.5]}/><meshPhysicalMaterial {...MAT.darkTitanium}/></mesh>
+    <mesh position={[0,-.14,0]}><boxGeometry args={[1.76,.12,1.1]}/><meshPhysicalMaterial color="#647780" metalness={.82} roughness={.22}/></mesh>
+    <group ref={wafer} position={[0,.04,0]}>
+      <mesh><boxGeometry args={[1.38,.12,.88]}/><meshPhysicalMaterial {...MAT.blackTitanium}/></mesh>
+      <mesh position={[0,.075,0]}><boxGeometry args={[1.18,.025,.7]}/><meshPhysicalMaterial {...MAT.champagneGold}/></mesh>
+      <mesh position={[0,.095,0]}><boxGeometry args={[.94,.025,.5]}/><meshPhysicalMaterial color="#243c49" metalness={.55} roughness={.16}/></mesh>
+      {Array.from({length:7},(_,i)=><mesh key={i} position={[-.48+i*.16,.12,0]}><boxGeometry args={[.025,.018,.42]}/><meshPhysicalMaterial {...MAT.brushedChampagne}/></mesh>)}
     </group>
-  );
+    {Array.from({length:17},(_,i)=><mesh key={i} position={[-1.2+i*.15,.05,-.87]}><boxGeometry args={[.055,.34,.62]}/><meshPhysicalMaterial {...MAT.darkTitanium}/></mesh>)}
+    {[-1.38,1.38].map(x=><mesh key={x} position={[x,-.34,0]}><boxGeometry args={[.12,.55,1.72]}/><meshPhysicalMaterial {...MAT.blackTitanium}/></mesh>)}
+  </group>;
 }
 
 // ─── ENVIRONMENT 4: INTELLIGENCE SPACE ─────────────────────────────────────
 
 function IntelligenceArchitecture({ reducedMotion }: { reducedMotion: boolean }) {
-  const root = useRef<THREE.Group>(null);
-
-  const strata = [
-    { z: -0.88, w: 3.1, h: 2.1, rot: [0.14, 0.08, -0.18], opacity: 0.14 },
-    { z: 0.0, w: 2.7, h: 1.9, rot: [0.08, 0.04, -0.1], opacity: 0.18 },
-    { z: 0.78, w: 2.2, h: 1.6, rot: [0.04, 0.0, -0.06], opacity: 0.22 },
-  ];
-
-  const signals = useMemo(
-    () => [
-      new THREE.CatmullRomCurve3([
-        new THREE.Vector3(-2.1, 0.88, 0.95),
-        new THREE.Vector3(-0.9, 0.32, 0.18),
-        new THREE.Vector3(0.1, 0.72, -0.58),
-        new THREE.Vector3(1.2, -0.12, 0.38),
-        new THREE.Vector3(2.1, -0.78, -0.72),
-      ]),
-      new THREE.CatmullRomCurve3([
-        new THREE.Vector3(-2.0, -1.1, -0.85),
-        new THREE.Vector3(-0.9, -0.3, 0.78),
-        new THREE.Vector3(0.1, -0.78, 0.08),
-        new THREE.Vector3(1.2, 0.62, -0.88),
-        new THREE.Vector3(1.9, 1.2, 0.65),
-      ]),
-      new THREE.CatmullRomCurve3([
-        new THREE.Vector3(-1.5, 1.4, -0.42),
-        new THREE.Vector3(-0.4, 0.72, 0.9),
-        new THREE.Vector3(0.4, 0.08, -0.14),
-        new THREE.Vector3(1.5, -0.8, 0.86),
-      ]),
-    ],
-    []
-  );
-
-  const signalNodes = useMemo(
-    () =>
-      signals.flatMap((curve, ci) =>
-        [0.15, 0.4, 0.65, 0.88].map((t, ti) => ({
-          pos: curve.getPointAt(t),
-          scale: ti === 2 ? 0.17 : 0.11,
-          gold: (ci + ti) % 4 === 0,
-        }))
-      ),
-    [signals]
-  );
-
-  const columns = useMemo(
-    () =>
-      [-1.4, -0.4, 0.5, 1.4].map((x, i) => ({
-        start: new THREE.Vector3(x, -1.6, -0.65 + i * 0.42),
-        end: new THREE.Vector3(x + (i - 1.5) * 0.3, 1.4 - i * 0.14, 0.62 - i * 0.4),
-      })),
-    []
-  );
-
-  useFrame((_, delta) => {
-    if (root.current && !reducedMotion) {
-      root.current.rotation.y = THREE.MathUtils.damp(root.current.rotation.y, 0.16, 0.26, delta);
-      root.current.rotation.x = THREE.MathUtils.damp(root.current.rotation.x, -0.06, 0.22, delta);
-    }
-  });
-
-  return (
-    <group ref={root} rotation={[0.06, -0.16, 0]}>
-      {strata.map(({ z, w, h, rot, opacity }, i) => (
-        <mesh key={i} position={[0, 0, z]} rotation={rot as [number, number, number]}>
-          <planeGeometry args={[w, h]} />
-          <meshPhysicalMaterial
-            color={i === 1 ? "#5a4420" : "#1a2d38"}
-            metalness={0.65}
-            roughness={0.16}
-            clearcoat={0.95}
-            clearcoatRoughness={0.05}
-            transparent
-            opacity={opacity}
-            side={THREE.DoubleSide}
-            depthWrite={false}
-            envMapIntensity={1.6}
-          />
-        </mesh>
-      ))}
-
-      {strata.map(({ z, w, h, rot }, i) => (
-        <group key={`frame-${i}`} position={[0, 0, z + 0.01]} rotation={rot as [number, number, number]}>
-          {[
-            [w * 0.5, 0],
-            [-w * 0.5, 0],
-            [0, h * 0.5],
-            [0, -h * 0.5],
-          ].map(([fx, fy], fi) => (
-            <mesh key={fi} position={[fx, fy, 0]}>
-              <boxGeometry args={[fi < 2 ? 0.012 : w, fi < 2 ? h : 0.012, 0.004]} />
-              <meshPhysicalMaterial color={i === 1 ? "#c9a227" : "#4a5e68"} metalness={0.84} roughness={0.22} transparent opacity={0.55} />
-            </mesh>
-          ))}
-        </group>
-      ))}
-
-      {signals.map((curve, i) => (
-        <mesh key={i}>
-          <tubeGeometry args={[curve, 96, i === 0 ? 0.021 : i === 1 ? 0.014 : 0.009, 8, false]} />
-          <meshPhysicalMaterial
-            color={i === 0 ? "#c9a227" : i === 1 ? "#8fa0a8" : "#637078"}
-            metalness={0.76}
-            roughness={i === 0 ? 0.22 : 0.34}
-            transparent
-            opacity={i === 0 ? 0.9 : i === 1 ? 0.72 : 0.5}
-          />
-        </mesh>
-      ))}
-
-      {signalNodes.map(({ pos, scale, gold }, i) => (
-        <mesh key={i} position={pos} rotation={[0.28 * (i % 3), i * 0.22, -0.16]}>
-          <octahedronGeometry args={[scale, 0]} />
-          <meshPhysicalMaterial
-            color={gold ? "#e1c46b" : "#4e616a"}
-            metalness={gold ? 0.9 : 0.78}
-            roughness={gold ? 0.16 : 0.28}
-            clearcoat={0.8}
-            envMapIntensity={gold ? 1.6 : 0.9}
-          />
-        </mesh>
-      ))}
-
-      {columns.map(({ start, end }, i) => (
-        <PrecisionRod key={i} start={start} end={end} radius={0.013} mat={{ color: "#7a6830", metalness: 0.86, roughness: 0.24 }} />
-      ))}
-    </group>
-  );
+  const root=useRef<THREE.Group>(null), fans=useRef<Array<THREE.Group|null>>([]);
+  useFrame((state,delta)=>{if(!reducedMotion&&root.current)root.current.rotation.y=THREE.MathUtils.damp(root.current.rotation.y,.1+Math.sin(state.clock.elapsedTime*.1)*.016,2,delta);if(!reducedMotion)fans.current.forEach(f=>{if(f)f.rotation.z+=delta*.18;});});
+  return <group ref={root} rotation={[.02,.1,0]}>
+    <mesh><boxGeometry args={[2.5,3.1,1.2]}/><meshPhysicalMaterial {...MAT.blackTitanium}/></mesh>
+    <mesh position={[0,0,.62]}><boxGeometry args={[2.28,2.86,.045]}/><meshPhysicalMaterial color="#1c2930" metalness={.75} roughness={.3}/></mesh>
+    {Array.from({length:6},(_,i)=><group key={i} position={[0,1.12-i*.45,.68]}>
+      <mesh><boxGeometry args={[2.0,.34,.16]}/><meshPhysicalMaterial {...MAT.darkTitanium}/></mesh>
+      <mesh position={[0,0,.09]}><boxGeometry args={[1.82,.23,.025]}/><meshPhysicalMaterial color="#33454d" metalness={.72} roughness={.26}/></mesh>
+      {Array.from({length:12},(_,j)=><mesh key={j} position={[-.79+j*.144,0,.115]}><boxGeometry args={[.055,.16,.018]}/><meshPhysicalMaterial {...(j%4===0?MAT.champagneGold:MAT.blackTitanium)}/></mesh>)}
+      <mesh position={[-.84,0,.14]}><circleGeometry args={[.04,20]}/><meshBasicMaterial color="#d5b65e"/></mesh>
+    </group>)}
+    {[-1.1,1.1].map(x=><group key={x} position={[x,0,.68]}>
+      <mesh><boxGeometry args={[.12,2.72,.18]}/><meshPhysicalMaterial {...MAT.champagneGold}/></mesh>
+      {Array.from({length:18},(_,i)=><mesh key={i} position={[0,-1.2+i*.14,.12]}><boxGeometry args={[.18,.025,.08]}/><meshPhysicalMaterial {...MAT.darkTitanium}/></mesh>)}
+    </group>)}
+    {[-.72,-.36,0,.36,.72].map((x,i)=><group key={x} ref={n=>{fans.current[i]=n;}} position={[x,1.58,.25]}>
+      <mesh><cylinderGeometry args={[.13,.13,.08,32]}/><meshPhysicalMaterial {...MAT.darkTitanium}/></mesh>
+      {[0,1,2,3].map(k=><mesh key={k} rotation={[0,0,k*Math.PI/2]}><boxGeometry args={[.22,.025,.025]}/><meshPhysicalMaterial {...MAT.brushedChampagne}/></mesh>)}
+    </group>)}
+    <mesh position={[0,-1.62,0]}><boxGeometry args={[2.85,.14,1.5]}/><meshPhysicalMaterial {...MAT.darkTitanium}/></mesh>
+  </group>;
 }
 
 // ─── SCENE COMPOSITION ───────────────────────────────────────────────────────
@@ -957,27 +379,27 @@ function SpatialComposition({
 
       {/* Chapter 01 — Engineered Computational Intelligence Core */}
       <group ref={(n) => { groups.current[0] = n; }}>
-        <SpatialOrbitSystem reducedMotion={reducedMotion ?? false} phase={0.2} />
+        
         <EngineeredIntelligenceCore reducedMotion={reducedMotion ?? false} />
       </group>
       {/* Chapter 02 — Research Dimensions */}
       <group ref={(n) => { groups.current[1] = n; }}>
-        <SpatialOrbitSystem reducedMotion={reducedMotion ?? false} phase={1.1} />
+        
         <ResearchInstallation reducedMotion={reducedMotion ?? false} />
       </group>
       {/* Chapter 03 — Technology Architecture */}
       <group ref={(n) => { groups.current[2] = n; }}>
-        <SpatialOrbitSystem reducedMotion={reducedMotion ?? false} phase={2.0} />
+        
         <TechnologyArchitecture reducedMotion={reducedMotion ?? false} />
       </group>
       {/* Chapter 04 — Intelligence Space */}
       <group ref={(n) => { groups.current[3] = n; }}>
-        <SpatialOrbitSystem reducedMotion={reducedMotion ?? false} phase={2.8} />
+        
         <IntelligenceArchitecture reducedMotion={reducedMotion ?? false} />
       </group>
       {/* Chapter 05 — Institutional Outlook (Monumental Architectural Colonnade) */}
       <group ref={(n) => { groups.current[4] = n; }}>
-        <SpatialOrbitSystem reducedMotion={reducedMotion ?? false} phase={3.7} />
+        
         <InstitutionalMonument reducedMotion={reducedMotion ?? false} />
       </group>
 

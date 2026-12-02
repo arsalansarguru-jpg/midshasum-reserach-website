@@ -229,7 +229,7 @@ export function SpatialUniverse() {
         id="section-institution"
         className="band-ivory border-y border-black/10 py-24 md:py-32"
       >
-        <div className="container-shell grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
+        <div className="container-shell grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20">
           <div data-motion-reveal>
             <p className="eyebrow-ivory">Independent Research Institution</p>
             <h2 className="type-section mt-5 text-[#0B0E13]">
@@ -345,7 +345,7 @@ export function SpatialUniverse() {
             </p>
           </div>
 
-          <div className="glass-surface mt-12 grid gap-0 rounded-2xl md:grid-cols-3">
+          <div className="glass-surface precision-card mt-12 grid gap-0 rounded-sm md:grid-cols-3" data-parallax="10">
             <div className="border-b border-white/10 p-7 md:border-b-0">
               <Mail className="text-[#C9A227]" size={20} aria-hidden="true" />
               <h3 className="font-display mt-5 text-lg font-normal text-[#F2F0E9]">Institutional enquiries</h3>

@@ -10,3 +10,5 @@ build
 *.tsbuildinfo
 
 .vercel
+
+review/

@@ -57,13 +57,15 @@
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; background: var(--bg); }
+html { scroll-behavior: smooth; background: var(--bg); overflow-x: hidden; overflow-x: clip; }
 body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  overflow-x: clip;
   font-size: clamp(0.9375rem, 0.2vw + 0.88rem, 1.0625rem);
   line-height: 1.75;
 }
@@ -284,6 +286,62 @@ button, input, select, textarea { font: inherit; }
 }
 .spatial-universe__coords, .spatial-universe__vertical-label { z-index: 2; pointer-events: none; }
 .spatial-universe-loading { background: var(--bg); }
+
+/* ─── 10K Websites Scroll-Scrubbed Hero & 4-Layer Legibility ─── */
+:root {
+  --tshadow: 0 1px 2px rgba(5, 5, 10, 0.95), 0 3px 12px rgba(5, 5, 10, 0.78), 0 10px 44px rgba(5, 5, 10, 0.8);
+}
+.hero-static-root { display: none; }
+.hero-scrub-video {
+  opacity: 0;
+  transform: translateZ(0);
+  will-change: transform, opacity;
+  transition: opacity 0.45s ease;
+}
+.hero-video-ready .hero-scrub-video { opacity: 1; }
+.hero-video-failed .hero-scrub-video { display: none; }
+.hero-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(8, 10, 13, 0.88) 0%, rgba(8, 10, 13, 0.62) 40%, rgba(8, 10, 13, 0.14) 72%, rgba(8, 10, 13, 0.05) 100%),
+    radial-gradient(ellipse 120% 90% at 50% 45%, rgba(8, 10, 13, 0) 35%, rgba(8, 10, 13, 0.62) 100%);
+}
+.hero-band { text-shadow: var(--tshadow); }
+.hero-band .btn-gold,
+.hero-band .btn-quiet { text-shadow: none; }
+.hero-band::before {
+  content: "";
+  position: absolute;
+  inset: -4%;
+  z-index: -1;
+  pointer-events: none;
+  opacity: calc(0.25 + 0.75 * var(--k, 1));
+  background: radial-gradient(ellipse 68% 62% at 28% 50%, rgba(5, 5, 10, 0.68) 0%, rgba(5, 5, 10, 0.42) 48%, rgba(5, 5, 10, 0) 76%);
+}
+.hero-chip {
+  background: rgba(8, 10, 15, 0.56);
+  border: 1px solid rgba(201, 162, 39, 0.28);
+  border-radius: 10px;
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  text-shadow: 0 1px 3px rgba(5, 5, 10, 0.85);
+}
+
+/* Five static-hero gates matching JS GATES character-for-character */
+@media (max-width: 720px),
+  (orientation: portrait) and (max-width: 1024px),
+  (orientation: portrait) and (pointer: coarse),
+  (orientation: landscape) and (pointer: coarse) and (max-height: 560px),
+  (prefers-reduced-motion: reduce) {
+  .hero-scrub-root { display: none; }
+  .hero-static-root { display: flex; }
+}
+@media (max-height: 560px) {
+  .hero-chip { display: none; }
+}
 
 /* ─── Accessibility & Focus ─── */
 :focus-visible { outline: 2px solid var(--gold-light); outline-offset: 3px; }

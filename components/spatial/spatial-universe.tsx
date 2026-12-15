@@ -1,228 +1,28 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { ArrowDown, ArrowUpRight, BookOpen, Mail, Handshake, Lightbulb } from "lucide-react";
-import { SpatialExperienceCanvas } from "@/components/spatial/spatial-canvas";
-import { SpatialErrorBoundary, SpatialViewport } from "@/components/spatial/spatial-viewport";
+import { ArrowUpRight, BookOpen, Mail, Handshake, Lightbulb } from "lucide-react";
+import { HeroVideoScrub } from "@/components/spatial/hero-video-scrub";
+import { SpatialViewport } from "@/components/spatial/spatial-viewport";
 import { ResearchFrontiers } from "@/components/spatial/research-frontiers";
 import { MethodologySpatial } from "@/components/spatial/methodology-spatial";
 import { GlassDimensionalCard, GlassMetric } from "@/components/glass/glass";
 import { initSpatialScrollMotion } from "@/lib/motion";
 import { intelligenceArticles } from "@/lib/intelligence";
 
-const spatialChapters = [
-  {
-    id: "section-arrival",
-    environment: "core" as const,
-    index: "01 / 05",
-    eyebrow: "Chapter 01 · The Intelligence Field",
-    title: "MIDSHASUM RESEARCH",
-    body: "Independent research, advanced intelligence and engineered innovation for a world defined by complexity.",
-    primary: { label: "Enter the institution", href: "#section-research-dimensions" },
-    secondary: { label: "Explore frontiers", href: "#section-frontiers" }
-  },
-  {
-    id: "section-research-dimensions",
-    environment: "research" as const,
-    index: "02 / 05",
-    eyebrow: "Chapter 02 · Research Dimensions",
-    title: "Complex questions live between disciplines.",
-    body: "Quantitative methods, financial markets, statistical research and scientific investigation form an interconnected installation — where evidence is examined across boundaries rather than in isolation.",
-    primary: { label: "Research scope", href: "/research" },
-    secondary: { label: "Institutional philosophy", href: "/about" }
-  },
-  {
-    id: "section-technology-architecture",
-    environment: "architecture" as const,
-    index: "03 / 05",
-    eyebrow: "Chapter 03 · Technology Architecture",
-    title: "Engineered for clarity, built for inquiry.",
-    body: "Layered engineering assemblies, deterministic pipelines and computational frameworks — technology developed as a precise instrument for reproducible research.",
-    primary: { label: "Explore technology", href: "/technology" }
-  },
-  {
-    id: "section-intelligence-space",
-    environment: "intelligence" as const,
-    index: "04 / 05",
-    eyebrow: "Chapter 04 · Intelligence Space",
-    title: "Find the signal in connected ideas.",
-    body: "Structured analytical strata and weighted signal pathways model how empirical data, context and uncertainty align across depth.",
-    primary: { label: "Enter Intelligence", href: "/intelligence" }
-  },
-  {
-    id: "section-institutional-outlook",
-    environment: "outlook" as const,
-    index: "05 / 05",
-    eyebrow: "Chapter 05 · Institutional Outlook",
-    title: "Beyond the Known. By Design.",
-    body: "MidShaSum Research is being developed around independent thought, disciplined exploration and a long view on the questions still taking shape.",
-    primary: { label: "Institutional enquiries", href: "/contact" },
-    secondary: { label: "Virtual spokesperson · Ira Dev", href: "/ira-dev" }
-  }
-];
-
 export function SpatialUniverse() {
   const universeRoot = useRef<HTMLDivElement>(null);
-  const journey = useRef<HTMLElement>(null);
-  const [compact, setCompact] = useState(true);
-  const [reducedMotion, setReducedMotion] = useState(false);
-  const [sceneVisible, setSceneVisible] = useState(false);
 
   useEffect(() => {
-    const updateQuality = () => setCompact(window.innerWidth < 768);
-    const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const updateMotion = () => setReducedMotion(motionPreference.matches);
-    const element = journey.current;
-    let observer: IntersectionObserver | undefined;
-
-    updateQuality();
-    updateMotion();
-
     const cleanupMotion = initSpatialScrollMotion(universeRoot.current);
-
-    if (element && "IntersectionObserver" in window) {
-      observer = new IntersectionObserver(
-        ([entry]) => setSceneVisible(entry.isIntersecting),
-        { rootMargin: "200px" }
-      );
-      observer.observe(element);
-    } else {
-      setSceneVisible(true);
-    }
-
-    window.addEventListener("resize", updateQuality, { passive: true });
-    motionPreference.addEventListener("change", updateMotion);
-    return () => {
-      cleanupMotion();
-      window.removeEventListener("resize", updateQuality);
-      motionPreference.removeEventListener("change", updateMotion);
-      observer?.disconnect();
-    };
+    return () => cleanupMotion();
   }, []);
 
   return (
     <div ref={universeRoot} className="relative bg-[#080A0D] text-[#F2F0E9]">
-      {/* ─── 5-CHAPTER CONTINUOUS SPATIAL JOURNEY ─── */}
-      <section
-        ref={journey}
-        id="section-arrival"
-        className="spatial-universe relative isolate"
-        aria-label="MidShaSum Research five-chapter spatial journey"
-        data-testid="spatial-universe"
-      >
-        <div className="spatial-universe__sticky sticky top-16 z-0 -mb-[calc(100svh-64px)] h-[calc(100svh-64px)] min-h-[570px] overflow-hidden lg:top-0 lg:-mb-[100svh] lg:h-[100svh]">
-          <div className="spatial-universe__fallback absolute inset-0" aria-hidden="true" />
-          {sceneVisible && !reducedMotion && (
-            <SpatialErrorBoundary>
-              <SpatialExperienceCanvas
-                compact={compact}
-                progressRef={journey}
-                evidence
-              />
-            </SpatialErrorBoundary>
-          )}
-          <div className="spatial-universe__vignette absolute inset-0 pointer-events-none" />
-          <div className="spatial-universe__coords absolute bottom-7 right-7 hidden text-right font-mono text-[9px] uppercase tracking-[.2em] text-white/40 md:block">
-            <div>M S R / SPATIAL CORE</div>
-            <div className="mt-2 text-[#c9a227]/75">FIELD STUDY / 001</div>
-          </div>
-          <div className="spatial-universe__vertical-label absolute right-8 top-10 hidden font-mono text-[8px] uppercase tracking-[.24em] text-white/35 [writing-mode:vertical-rl] lg:block">
-            ARCHITECTURE OF INQUIRY · 2026
-          </div>
-        </div>
-
-        <div className="spatial-universe__chapters relative z-10">
-          {spatialChapters.map((chapter, index) => {
-            const isOpening = index === 0;
-            const isOutlook = index === spatialChapters.length - 1;
-            const headingClass = `mt-5 text-[#f7f7f5] ${
-              isOpening
-                ? "type-hero max-w-[650px]"
-                : "type-section max-w-[560px]"
-            }`;
-            const heading = isOpening ? (
-              <>
-                Beyond the <span className="text-[#e1c46b]">Known.</span>
-                <br />
-                By Design.
-              </>
-            ) : (
-              chapter.title
-            );
-
-            return (
-              <article
-                key={chapter.environment}
-                id={index === 0 ? undefined : chapter.id}
-                className={`spatial-chapter container-shell flex min-h-[100svh] items-center ${
-                  isOpening ? "spatial-chapter--opening" : ""
-                } ${isOutlook ? "spatial-chapter--outlook" : ""}`}
-                data-spatial-chapter={chapter.environment}
-              >
-                <div
-                  className={`spatial-chapter__content max-w-[min(100%,610px)] ${
-                    isOpening ? "pt-5 md:pt-0" : "py-24 md:py-28"
-                  }`}
-                >
-                  <p className="eyebrow">{chapter.eyebrow}</p>
-                  <p className="mt-4 font-mono text-[9px] tracking-[.25em] text-white/35">
-                    {chapter.index} <span className="px-2 text-[#c9a227]/70">/</span> MIDSHASUM RESEARCH
-                  </p>
-                  {isOpening && (
-                    <p className="font-display mt-7 text-[11px] font-medium tracking-[.32em] text-white/70 sm:text-xs">
-                      MIDSHASUM RESEARCH
-                    </p>
-                  )}
-                  {isOpening ? (
-                    <h1 className={headingClass}>{heading}</h1>
-                  ) : (
-                    <h2 className={headingClass}>{heading}</h2>
-                  )}
-                  <p className="type-body mt-6 max-w-[500px] text-white/65">
-                    {chapter.body}
-                  </p>
-                  {(chapter.primary || chapter.secondary) && (
-                    <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3">
-                      {chapter.primary && (
-                        chapter.primary.href.startsWith("#") ? (
-                          <a href={chapter.primary.href} className="btn-gold">
-                            {chapter.primary.label} <ArrowDown aria-hidden="true" size={15} />
-                          </a>
-                        ) : (
-                          <Link href={chapter.primary.href} className="btn-gold">
-                            {chapter.primary.label} <ArrowUpRight aria-hidden="true" size={15} />
-                          </Link>
-                        )
-                      )}
-                      {chapter.secondary && (
-                        chapter.secondary.href.startsWith("#") ? (
-                          <a href={chapter.secondary.href} className="btn-quiet">
-                            {chapter.secondary.label} <ArrowUpRight aria-hidden="true" size={15} />
-                          </a>
-                        ) : (
-                          <Link href={chapter.secondary.href} className="btn-quiet">
-                            {chapter.secondary.label} <ArrowUpRight aria-hidden="true" size={15} />
-                          </Link>
-                        )
-                      )}
-                    </div>
-                  )}
-                  {isOpening && (
-                    <a
-                      href="#section-research-dimensions"
-                      className="mt-12 inline-flex items-center gap-3 font-mono text-[9px] tracking-[.23em] text-white/40 transition-colors hover:text-[#e1c46b]"
-                    >
-                      <ArrowDown aria-hidden="true" size={13} /> SCROLL TO EXPLORE
-                    </a>
-                  )}
-                </div>
-              </article>
-            );
-          })}
-        </div>
-        <div aria-hidden="true" className="spatial-universe__endcap h-[18svh]" />
-      </section>
+      {/* ─── 10K WEBSITES SCROLL-SCRUBBED VIDEO HERO ─── */}
+      <HeroVideoScrub />
 
       {/* ─── INSTITUTIONAL INTRODUCTION (WARM IVORY EDITORIAL SPREAD) ─── */}
       <section

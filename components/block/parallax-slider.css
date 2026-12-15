@@ -1,4 +1,4 @@
-﻿/* Colors derive from the inherited text color, so the slider matches light and dark themes
+/* Colors derive from the inherited text color, so the slider matches light and dark themes
    without theme selectors. Set --obsidian-parallax-foreground to pin a text color. */
 .obsidian-parallax-slider {
   --obsidian-parallax-muted: color-mix(in oklab, currentColor 55%, transparent);
@@ -150,7 +150,8 @@
 
 /* The script sizes and places each image from its natural size. Until it loads, the image
    simply covers the frame. */
-.obsidian-parallax-slider__image {
+.obsidian-parallax-slider__image,
+.obsidian-parallax-slider__video {
   position: absolute;
   top: 0;
   left: 0;
@@ -234,6 +235,10 @@
 @media (prefers-reduced-motion: reduce) {
   .obsidian-parallax-slider__caption {
     transition: none;
+  }
+
+  .obsidian-parallax-slider__video {
+    display: none;
   }
 }
 

@@ -9,6 +9,7 @@ export interface ParallaxSlide {
   id?: string;
   title: string;
   image: string;
+  video?: string;
   alt?: string;
   href?: string;
   /** Part of the image to keep in view, as `x% y%` like `object-position`. Defaults to the center. */
@@ -31,6 +32,8 @@ export interface ParallaxSliderProps {
   zoom?: number;
   /** Let the mouse wheel and trackpad move the slider instead of the page. */
   scrollOnWheel?: boolean;
+  /** Shift horizontal parallax subtly when moving the mouse over the viewport. */
+  mouseParallax?: boolean;
   label?: string;
   className?: string;
 }
@@ -69,6 +72,7 @@ export function ParallaxSlider({
   parallax = 0.2,
   zoom,
   scrollOnWheel = true,
+  mouseParallax = true,
   label = "Gallery",
   className,
 }: ParallaxSliderProps) {
@@ -89,15 +93,29 @@ export function ParallaxSlider({
 
     const slideElements = Array.from(track.children) as HTMLElement[];
     const images = slideElements.map((slide) => slide.querySelector<HTMLImageElement>("img[data-parallax-image]"));
+    const videos = slideElements.map((slide) => slide.querySelector<HTMLVideoElement>("video[data-parallax-video]"));
     // How far each image can shift before its edge shows inside the frame.
     const room = images.map(() => ({ left: 0, right: 0 }));
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     const state = {
-      current: 0, target: 0, width: 0, slideWidth: 0, slideHeight: 0, offset: 0, pitch: 0, sequence: 0,
+      current: 0, target: 0, hoverCurrent: 0, hoverTarget: 0,
+      width: 0, slideWidth: 0, slideHeight: 0, offset: 0, pitch: 0, sequence: 0,
       lastInput: 0, moving: false, frame: 0, pointer: null as number | null, pointerX: 0,
       dragDistance: 0, dragged: false, reduce: motionQuery.matches,
     };
     let releaseTimer = 0;
+
+    const syncVideos = () => {
+      for (const video of videos) {
+        if (!video) continue;
+        if (state.reduce) {
+          video.pause();
+        } else if (video.paused) {
+          video.play().catch(() => {});
+        }
+      }
+    };
+    syncVideos();
 
     const setMoving = (moving: boolean) => {
       if (moving === state.moving) return;
@@ -114,19 +132,24 @@ export function ParallaxSlider({
     const paintImage = (index: number) => {
       const image = images[index];
       if (!image) return;
-      const distance = state.current + state.offset + index * state.pitch + state.slideWidth / 2 - state.width / 2;
+      const effective = state.current + state.hoverCurrent;
+      const distance = effective + state.offset + index * state.pitch + state.slideWidth / 2 - state.width / 2;
       if (Math.abs(distance) > state.width / 2 + state.slideWidth + 500) return;
       const drift = state.reduce ? 0 : distance * -parallax;
       const shift = Math.max(-room[index].right, Math.min(room[index].left, drift));
-      image.style.transform = `translate3d(${shift}px, 0, 0)`;
+      const transform = `translate3d(${shift}px, 0, 0)`;
+      image.style.transform = transform;
+      const video = videos[index];
+      if (video) video.style.transform = transform;
     };
 
     const paint = () => {
-      track.style.transform = `translate3d(${state.current}px, 0, 0)`;
+      const effective = state.current + state.hoverCurrent;
+      track.style.transform = `translate3d(${effective}px, 0, 0)`;
       for (let index = 0; index < images.length; index++) paintImage(index);
     };
 
-    // Sizes the image to cover its frame at its natural ratio, so the part outside the frame
+    // Sizes the image (and optional video) to cover its frame at its natural ratio, so the part outside the frame
     // is what the parallax reveals.
     const fit = (index: number) => {
       const image = images[index];
@@ -137,23 +160,37 @@ export function ParallaxSlider({
       const width = Math.max(frameWidth, frameHeight * ratio) * scale;
       const height = Math.max(frameHeight, frameWidth / ratio) * scale;
       const [focusX, focusY] = parseFocus(image.dataset.focus);
-      Object.assign(image.style, {
+      const boxStyle = {
         width: `${width}px`, height: `${height}px`,
         left: `${(frameWidth - width) * focusX}px`, top: `${(frameHeight - height) * focusY}px`,
-      });
+      };
+      Object.assign(image.style, boxStyle);
+      const video = videos[index];
+      if (video) Object.assign(video.style, boxStyle);
       room[index] = { left: (width - frameWidth) * focusX, right: (width - frameWidth) * (1 - focusX) };
       paintImage(index);
     };
 
     const step = () => {
       state.frame = 0;
-      const delta = (state.target - state.current) * (state.reduce ? 1 : LERP);
+      const factor = state.reduce ? 1 : LERP;
+      const delta = (state.target - state.current) * factor;
       state.current = Math.abs(state.target - state.current - delta) < 0.05 ? state.target : state.current + delta;
+      const hoverDelta = (state.hoverTarget - state.hoverCurrent) * factor;
+      state.hoverCurrent = Math.abs(state.hoverTarget - state.hoverCurrent - hoverDelta) < 0.05
+        ? state.hoverTarget
+        : state.hoverCurrent + hoverDelta;
       wrap();
       const recent = performance.now() - state.lastInput < SETTLE_MS;
-      setMoving(state.dragged || Math.abs(delta) >= 0.1 || recent);
+      setMoving(state.dragged || Math.abs(delta) >= 0.1 || Math.abs(hoverDelta) >= 0.1 || recent);
       paint();
-      if (state.current !== state.target || recent || state.dragged || state.pointer !== null) {
+      if (
+        state.current !== state.target
+        || state.hoverCurrent !== state.hoverTarget
+        || recent
+        || state.dragged
+        || state.pointer !== null
+      ) {
         state.frame = requestAnimationFrame(step);
       } else {
         setMoving(false);
@@ -265,8 +302,30 @@ export function ParallaxSlider({
       tick();
     };
 
+    const onViewportMouseMove = (event: PointerEvent) => {
+      if (!mouseParallax || state.reduce || event.pointerType !== "mouse" || state.pointer !== null) return;
+      const rect = viewport.getBoundingClientRect();
+      if (!rect.width || !state.slideWidth) return;
+      const normX = (event.clientX - rect.left) / rect.width - 0.5;
+      state.hoverTarget = -normX * state.slideWidth * 0.45;
+      state.lastInput = performance.now();
+      tick();
+    };
+
+    const onViewportMouseLeave = () => {
+      if (!mouseParallax || state.reduce) return;
+      state.hoverTarget = 0;
+      state.lastInput = performance.now();
+      tick();
+    };
+
     const onMotionChange = () => {
       state.reduce = motionQuery.matches;
+      if (state.reduce) {
+        state.hoverTarget = 0;
+        state.hoverCurrent = 0;
+      }
+      syncVideos();
       paint();
     };
 
@@ -275,6 +334,8 @@ export function ParallaxSlider({
     images.forEach((image) => image?.addEventListener("load", onImageLoad));
     if (scrollOnWheel) viewport.addEventListener("wheel", onWheel, { passive: false });
     viewport.addEventListener("pointerdown", onPointerDown);
+    viewport.addEventListener("pointermove", onViewportMouseMove);
+    viewport.addEventListener("pointerleave", onViewportMouseLeave);
     viewport.addEventListener("click", onClick, true);
     viewport.addEventListener("keydown", onKeyDown);
     viewport.addEventListener("focusin", onFocusIn);
@@ -291,6 +352,8 @@ export function ParallaxSlider({
       images.forEach((image) => image?.removeEventListener("load", onImageLoad));
       viewport.removeEventListener("wheel", onWheel);
       viewport.removeEventListener("pointerdown", onPointerDown);
+      viewport.removeEventListener("pointermove", onViewportMouseMove);
+      viewport.removeEventListener("pointerleave", onViewportMouseLeave);
       viewport.removeEventListener("click", onClick, true);
       viewport.removeEventListener("keydown", onKeyDown);
       viewport.removeEventListener("focusin", onFocusIn);
@@ -299,7 +362,7 @@ export function ParallaxSlider({
       window.removeEventListener("pointercancel", onPointerUp);
       motionQuery.removeEventListener("change", onMotionChange);
     };
-  }, [count, copies, parallax, scale, orientation, scrollOnWheel]);
+  }, [count, copies, parallax, scale, orientation, scrollOnWheel, mouseParallax]);
 
   return (
     <section
@@ -345,6 +408,20 @@ export function ParallaxSlider({
                       decoding="async"
                       style={{ objectPosition: slide.focus }}
                     />
+                    {slide.video ? (
+                      <video
+                        data-parallax-video=""
+                        className="obsidian-parallax-slider__video"
+                        src={slide.video}
+                        poster={slide.image}
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                        preload={readable ? "auto" : "metadata"}
+                        aria-hidden="true"
+                      />
+                    ) : null}
                     {copy >= 1 && copy <= 3 && slide.renderOverlay ? slide.renderOverlay() : null}
                   </span>
                   <span className="obsidian-parallax-slider__caption">
